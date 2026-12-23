@@ -162,7 +162,7 @@ export const courseData = {
       title: "Why is Cybersecurity Important?",
       description: (
         <p className="intro-description mb-4">
-          In today's digital age, cyber threats are constantly evolving and can
+          In today&apos;s digital age, cyber threats are constantly evolving and can
           have serious consequences for individuals, businesses, and
           governments. Effective cybersecurity protects sensitive data,
           maintains trust, and ensures the smooth operation of critical
@@ -171,7 +171,7 @@ export const courseData = {
       ),
       description2: (
         <p className="intro-description mb-4">
-          Cybersecurity is not just about technology—it's also about people and
+          Cybersecurity is not just about technology—it&apos;s also about people and
           processes. Understanding how to identify risks, respond to incidents,
           and comply with regulations is essential for anyone pursuing a career
           in this field.
@@ -192,7 +192,7 @@ export const courseData = {
         <p className="intro-description">
           Our course provides a structured <strong>roadmap</strong> to help you
           build the skills needed to protect digital assets and respond to cyber
-          threats. You'll work on real-world projects and gain hands-on
+          threats. You&apos;ll work on real-world projects and gain hands-on
           experience with industry-standard tools.
         </p>
       ),
@@ -326,7 +326,7 @@ export const courseData = {
       description: (
         <p className="intro-description mb-4">
           <strong>Frontend</strong> development is all about the{" "}
-          <strong>client-side</strong> of a web application. It's the part the
+          <strong>client-side</strong> of a web application. It&apos;s the part the
           user can see and interact with in their web browser. This includes
           everything from the layout and fonts to buttons, forms, and
           animations. Frontend developers work with languages like HTML, CSS,
@@ -338,9 +338,9 @@ export const courseData = {
         <p className="intro-description mb-4">
           <strong>Backend</strong> development, on the other hand, is the{" "}
           <strong>server-side</strong>{" "}
-          of a web application. It's the logic and functionality that happens
+          of a web application. It&apos;s the logic and functionality that happens
           behind the scenes. This includes databases, APIs, server scripts, and
-          the business logic that makes the application work. While users don't
+          the business logic that makes the application work. While users don&apos;t
           see the backend directly, it is essential for storing data, processing
           requests, and authenticating users.
         </p>
@@ -355,7 +355,7 @@ export const courseData = {
           Visual Studio Code, a <strong>version control system</strong> like Git
           for tracking changes, and a <strong>package manager</strong> such as
           npm or Yarn for managing project dependencies. You will also use the{" "}
-          <strong>browser's developer tools</strong> for debugging and a{" "}
+          <strong>browser&apos;s developer tools</strong> for debugging and a{" "}
           <strong>build tool</strong> like Webpack or Vite for bundling your
           code.
         </p>
@@ -363,7 +363,7 @@ export const courseData = {
       description2: (
         <p className="intro-description">
           Our course provides a structured <strong>roadmap</strong> designed to
-          take you from a complete beginner to a confident developer. You'll
+          take you from a complete beginner to a confident developer. You&apos;ll
           learn the core skills needed to build modern web applications and
           create a portfolio of real projects along the way.
         </p>
@@ -578,7 +578,7 @@ Once your browser receives all the response packets, it reassembles the files. T
           Key tools include a <strong>code editor</strong> like Visual Studio
           Code, a <strong>version control system</strong> such as Git for
           tracking changes, and a <strong>package manager</strong> like npm or
-          Yarn for managing dependencies. You'll also use{" "}
+          Yarn for managing dependencies. You&apos;ll also use{" "}
           <strong>API testing tools</strong> (Postman, Insomnia),{" "}
           <strong>database clients</strong> for managing data, and{" "}
           <strong>deployment platforms</strong> (Vercel, Heroku, or cloud
@@ -589,7 +589,7 @@ Once your browser receives all the response packets, it reassembles the files. T
         <p className="intro-description">
           This course provides a structured <strong>roadmap</strong> to guide
           you from the basics of backend development to building and deploying
-          real-world projects. You'll gain the skills needed to create secure
+          real-world projects. You&apos;ll gain the skills needed to create secure
           APIs, connect to databases, and deploy scalable backend services.
         </p>
       ),
@@ -915,7 +915,7 @@ Once your browser receives all the response packets, it reassembles the files. T
       description2: (
         <p className="intro-description">
           Our course provides a step-by-step <strong>roadmap</strong> to help
-          you become a confident UI/UX designer. You'll build real projects and
+          you become a confident UI/UX designer. You&apos;ll build real projects and
           gain the skills needed to launch your own portfolio or join a
           professional team.
         </p>
@@ -1086,7 +1086,7 @@ Once your browser receives all the response packets, it reassembles the files. T
       description2: (
         <p className="intro-description">
           Our course provides a step-by-step <strong>roadmap</strong> to help
-          you become a skilled Cloud & DevOps engineer. You'll build real
+          you become a skilled Cloud & DevOps engineer. You&apos;ll build real
           projects and gain the skills needed to manage cloud infrastructure and
           automate deployments.
         </p>
@@ -1260,7 +1260,7 @@ Once your browser receives all the response packets, it reassembles the files. T
       description2: (
         <p className="intro-description">
           Our course provides a step-by-step <strong>roadmap</strong> to help
-          you become a confident mobile app developer. You'll build real
+          you become a confident mobile app developer. You&apos;ll build real
           projects and gain the skills needed to launch your own apps or join a
           professional team.
         </p>
