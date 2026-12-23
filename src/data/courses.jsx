@@ -137,6 +137,8 @@ export const courseData = {
           { topic: "Cloud Computing Basics" },
           { topic: "Internet of Things (IoT)" },
           { topic: "Introduction to Artificial Intelligence" },
+          { topic: "Passkeys and Two-Factor Authentication" },
+          { topic: "Spotting AI Scams and Fake Media" },
         ],
       },
     },
@@ -300,6 +302,20 @@ export const courseData = {
           { topic: "Reconnaissance and Scanning" },
           { topic: "Exploitation and Post-Exploitation" },
           { topic: "Reporting and Remediation" },
+        ],
+      },
+      "AI & Modern Threats": {
+        details:
+          "The attacks and defences that have changed most in recent years: AI systems, passkeys, zero trust, the software supply chain and deepfake fraud.",
+        project:
+          "Write a one-page risk review of an AI chatbot for a bank: what it can reach, whose text it reads, what it may do, and the five controls you would add first.",
+        topics: [
+          { topic: "Prompt Injection and LLM Risks" },
+          { topic: "Securing AI Agents" },
+          { topic: "Passkeys and Phishing-Resistant Login" },
+          { topic: "Zero Trust" },
+          { topic: "Software Supply Chain Attacks" },
+          { topic: "Deepfakes and AI-Powered Fraud" },
         ],
       },
     },
@@ -524,6 +540,19 @@ Once your browser receives all the response packets, it reassembles the files. T
       { id: "t56", topic: "Content Delivery Networks (CDNs)", content: "A **CDN (Content Delivery Network)** is a geographically distributed network of servers that caches your website's static content (like images, CSS, and JavaScript files). When a user requests your site, the content is delivered from the server closest to them, which drastically reduces latency and improves load times. CDNs are essential for global-facing websites and are often a built-in feature of modern hosting platforms like Vercel and Netlify." },
     ],
   },
+  "Modern Frontend Tools": {
+    details:
+      "The tools you will meet in most frontend teams today: TypeScript, Next.js, Tailwind CSS, automated tests and AI coding assistants.",
+    project:
+      "Move your React project to TypeScript, write three browser tests for its most important jobs, and rebuild one page in Next.js.",
+    topics: [
+      { topic: "TypeScript for React" },
+      { topic: "Next.js and Server Components" },
+      { topic: "Tailwind CSS" },
+      { topic: "Testing with Vitest and Playwright" },
+      { topic: "Coding with AI Assistants" },
+    ],
+  },
   "Git & GitHub": {
     details:
       "Understand the essential tools for professional software development. This module introduces you to Git for version control and GitHub for collaborative development. You will learn how to create repositories, make commits, handle branches, and work in a team.",
@@ -674,6 +703,19 @@ Once your browser receives all the response packets, it reassembles the files. T
           { topic: "Testing APIs (Postman, Jest, Supertest)" },
           { topic: "Rate Limiting & Throttling" },
           { topic: "Pagination & Filtering" },
+        ],
+      },
+      "Modern Backend Practices": {
+        details:
+          "The parts of a production backend that tutorials skip: typed code, background work, caching, webhooks and AI features.",
+        project:
+          "Add a queue, a cache and a signed webhook to your API. Prove that sending the same webhook twice creates only one order.",
+        topics: [
+          { topic: "TypeScript on Node.js" },
+          { topic: "Background Jobs and Queues" },
+          { topic: "Caching with Redis" },
+          { topic: "Webhooks and Idempotency" },
+          { topic: "Adding AI Features to an API" },
         ],
       },
       "DevOps & Deployment": {
@@ -874,6 +916,19 @@ Once your browser receives all the response packets, it reassembles the files. T
           { topic: "Regulations & Guidelines" },
         ],
       },
+      "Generative AI & Modern Data Tools": {
+        details:
+          "Understand how large language models work, speed up your analysis with newer tools, and take a model from a notebook to real use.",
+        project:
+          "Take one of your notebooks, rewrite the slow part with Polars or DuckDB, record three experiments and schedule the predictions to run daily.",
+        topics: [
+          { topic: "How Large Language Models Work" },
+          { topic: "Transformers and Attention" },
+          { topic: "Fast DataFrames with Polars and DuckDB" },
+          { topic: "Using AI Assistants for Analysis" },
+          { topic: "From Notebook to Production (MLOps)" },
+        ],
+      },
     },
   },
   "ui-ux": {
@@ -1011,6 +1066,18 @@ Once your browser receives all the response packets, it reassembles the files. T
           { topic: "Collecting & Analyzing Feedback" },
           { topic: "Iterative Design" },
           { topic: "Remote Testing Tools" },
+        ],
+      },
+      "Designing with and for AI": {
+        details:
+          "Use AI tools without losing your judgement, design AI features and agents that people can trust, and meet the current accessibility standard.",
+        project:
+          "Redesign one screen of an app you use so that it includes an AI feature. Show the normal case, a wrong answer, no answer and an approval step.",
+        topics: [
+          { topic: "AI Tools in the Design Process" },
+          { topic: "Designing AI Features People Can Trust" },
+          { topic: "Chat and Agent Interfaces" },
+          { topic: "WCAG 2.2 in Practice" },
         ],
       },
       "Portfolio & Case Studies": {
@@ -1196,6 +1263,19 @@ Once your browser receives all the response packets, it reassembles the files. T
           { topic: "FinOps Basics" },
         ],
       },
+      "Modern Platform Operations": {
+        details:
+          "How current teams run their platforms: releases driven by Git, shared golden paths, open telemetry, short-lived access and a protected build pipeline.",
+        project:
+          "Deploy an app with Argo CD from a Git repository, then undo a bad release with a revert and follow one request in a trace.",
+        topics: [
+          { topic: "GitOps with Argo CD" },
+          { topic: "Platform Engineering" },
+          { topic: "OpenTelemetry" },
+          { topic: "Secrets Management" },
+          { topic: "Securing the Build Pipeline" },
+        ],
+      },
       "Git & Collaboration": {
         details:
           "Master version control with Git and collaborate with others using GitHub. Learn branching, merging, and pull requests.",
@@ -1371,6 +1451,19 @@ Once your browser receives all the response packets, it reassembles the files. T
           { topic: "Monitoring & Analytics" },
         ],
       },
+      "Modern Mobile Development": {
+        details:
+          "Build the way most new React Native apps are built today, with Expo, file-based screens, quick updates, offline storage and AI on the phone.",
+        project:
+          "Build a small sales notebook with Expo that works in aeroplane mode and syncs when the phone is back online.",
+        topics: [
+          { topic: "Building with Expo" },
+          { topic: "File-Based Navigation with Expo Router" },
+          { topic: "Over-the-Air Updates" },
+          { topic: "Offline-First Apps" },
+          { topic: "On-Device AI" },
+        ],
+      },
       "Git & Collaboration": {
         details:
           "Master version control with Git and collaborate with others using GitHub. Learn branching, merging, and pull requests.",
@@ -1382,6 +1475,257 @@ Once your browser receives all the response packets, it reassembles the files. T
           { topic: "Pull Requests & Code Review" },
           { topic: "Resolving Merge Conflicts" },
           { topic: "Using .gitignore" },
+        ],
+      },
+    },
+  },
+  "ai-at-work": {
+    id: "ai-at-work",
+    title: "AI Tools for Everyday Work",
+    overview: "AI Tools for Everyday Work Course Overview",
+    intro: {
+      title: "What will you learn?",
+      description:
+        "How to use AI assistants for the work you already do: writing, summarising, spreadsheets, slides and research. You'll learn to ask clearly, check what comes back and keep private information private. No coding is needed.",
+    },
+    why: {
+      title: "Why learn it now?",
+      description:
+        "AI features have arrived in the office software most people already use. The people who gain from them are not the ones who know the most tricks. They are the ones who can explain a task well, notice a wrong answer and decide when not to use AI at all.",
+    },
+    tools: {
+      title: "What you'll use",
+      description:
+        "Any general AI assistant, such as ChatGPT, Claude, Gemini or Copilot, plus Google Workspace or Microsoft 365. Free versions are enough for every lesson. Later you'll try an automation tool and see what AI agents can and can't be trusted with.",
+    },
+    subjects: {
+      "Getting Started with AI": {
+        details:
+          "What generative AI is, how to choose an assistant and the ways it goes wrong.",
+        project:
+          "Give the same real task to two assistants. Mark each answer for accuracy, tone and time saved, and write down which you would use again.",
+        topics: [
+          { topic: "What Generative AI Can and Can't Do" },
+          { topic: "Choosing an AI Assistant" },
+          { topic: "How AI Gets Things Wrong" },
+        ],
+      },
+      "Writing Good Prompts": {
+        details:
+          "Turn a vague request into a clear one, and save the prompts that work.",
+        project:
+          "Write a page of five prompts for tasks you do every week. For each, note the date and one thing to check in the result.",
+        topics: [
+          { topic: "Asking Clearly: Role, Task, Context, Format" },
+          { topic: "Giving Examples and Setting Limits" },
+        ],
+      },
+      "Everyday Office Work": {
+        details:
+          "Use AI for letters, reports, meeting notes, formulas and slides, without losing your own voice.",
+        project:
+          "Take a long document and a messy spreadsheet from public sources. Produce a one-page summary with page numbers, a tested formula and five slides.",
+        topics: [
+          { topic: "Drafting Emails, Letters and Reports" },
+          { topic: "Summarising Documents and Meetings" },
+          { topic: "Spreadsheets with an AI Helper" },
+          { topic: "Slides, Images and Simple Design" },
+        ],
+      },
+      "Research, Privacy & Fairness": {
+        details:
+          "Find sources you can check, protect personal data and be open about how you use AI.",
+        project:
+          "Write a one-page AI policy for a small business: what staff may use, what they must never paste, and when to tell customers.",
+        topics: [
+          { topic: "Research You Can Check" },
+          { topic: "What Never to Paste into a Chat" },
+          { topic: "Automating Repeated Tasks" },
+        ],
+      },
+      "Automation & Agents": {
+        details:
+          "Hand over repeated tasks safely, understand AI agents and keep learning as tools change.",
+        project:
+          "Automate one task that takes you ten minutes a day. Keep an approval step and record how often you had to correct it in a week.",
+        topics: [
+          { topic: "Working with AI Agents" },
+          { topic: "Using AI Fairly and Honestly" },
+          { topic: "A Weekly Routine for Learning New Tools" },
+        ],
+      },
+    },
+  },
+  "ai-engineering": {
+    id: "ai-engineering",
+    title: "AI Engineering",
+    overview: "AI Engineering Course Overview",
+    intro: {
+      title: "What is AI Engineering?",
+      description:
+        "AI engineering is building real products on top of existing AI models. You'll connect language models to private documents and to your own code, build agents that can act, and measure whether the results are good enough to ship.",
+    },
+    why: {
+      title: "Why learn it?",
+      description:
+        "Calling a model takes five minutes. Making it dependable, affordable and safe is the hard part, and that is what companies need people for. The methods in this course work with any provider, so they stay useful when the models change.",
+    },
+    tools: {
+      title: "What you'll use",
+      description:
+        "Python, a model provider of your choice, PostgreSQL with pgvector, and the Model Context Protocol. You should already be able to write simple Python programs and understand what an API is. The Backend or Data Science course is good preparation.",
+    },
+    subjects: {
+      "Foundations": {
+        details:
+          "What the job is, how models charge, how to call one and how to choose.",
+        project:
+          "Write your own ask_model helper with a timeout, retries and a log of tokens and cost. Run the same ten questions on two models and compare them.",
+        topics: [
+          { topic: "What an AI Engineer Does" },
+          { topic: "Tokens, Context Windows and Cost" },
+          { topic: "Calling a Model from Code" },
+          { topic: "Choosing a Model" },
+        ],
+      },
+      "Prompts & Structured Output": {
+        details:
+          "Write standing instructions that hold up, and get answers your program can use.",
+        project:
+          "Build a sorter that turns customer messages into validated records, and sends the ones it can't read to a person.",
+        topics: [
+          { topic: "System Prompts and Clear Instructions" },
+          { topic: "Getting Structured Output" },
+        ],
+      },
+      "Search & Retrieval": {
+        details:
+          "Give a model knowledge it was never trained on, find out why it misses things, and decide when training is worth it.",
+        project:
+          "Build a question-and-answer tool over 50 public documents that names its sources and says when it doesn't know.",
+        topics: [
+          { topic: "Embeddings and Semantic Search" },
+          { topic: "Retrieval-Augmented Generation (RAG)" },
+          { topic: "Better Retrieval: Chunks, Hybrid Search and Reranking" },
+          { topic: "Fine-Tuning and When You Need It" },
+        ],
+      },
+      "Tools & Agents": {
+        details:
+          "Let a model use your code, one careful step at a time.",
+        project:
+          "Build an MCP server for a small shop's orders, and an agent that uses it and asks before it changes anything.",
+        topics: [
+          { topic: "Tool Calling" },
+          { topic: "Building an Agent Loop" },
+          { topic: "Model Context Protocol (MCP)" },
+          { topic: "Multi-Step Work: Memory, Planning and Approval" },
+        ],
+      },
+      "Quality & Cost": {
+        details:
+          "Replace guessing with tests, and see what happens in every request.",
+        project:
+          "Write 30 test cases for your assistant, run them on every change and halve the cost without lowering the score.",
+        topics: [
+          { topic: "Writing Evals" },
+          { topic: "Tracing, Monitoring and Cost Control" },
+        ],
+      },
+      "Safety & Launch": {
+        details:
+          "Limit what an attacker can do, and release in stages.",
+        project:
+          "Attack your own assistant in ten ways, record what happened, and fix the three most serious problems.",
+        topics: [
+          { topic: "Prompt Injection and Other Risks" },
+          { topic: "Shipping an AI Feature Responsibly" },
+        ],
+      },
+    },
+  },
+  "data-engineering": {
+    id: "data-engineering",
+    title: "Data Engineering",
+    overview: "Data Engineering Course Overview",
+    intro: {
+      title: "What is Data Engineering?",
+      description:
+        "Data engineers build the systems that collect, clean and deliver data. When a dashboard is right every morning, or an AI assistant knows today's prices, a data engineer made that happen.",
+    },
+    why: {
+      title: "Why learn it?",
+      description:
+        "Every report and every AI project depends on data arriving complete and on time. The work suits people who like building things that run without them, and who enjoy finding out why two numbers don't match.",
+    },
+    tools: {
+      title: "What you'll use",
+      description:
+        "SQL and Python every day, with DuckDB, dbt and Airflow, then Kafka, Spark and Apache Iceberg for larger systems. Everything in the first four modules runs free on an ordinary laptop. You should know basic Python and SQL before you start.",
+    },
+    subjects: {
+      "Foundations": {
+        details:
+          "What data engineers do, and where data lives.",
+        project:
+          "Draw the path data would take from the tills of a pharmacy chain to the owner's phone. Name what could go wrong at each step.",
+        topics: [
+          { topic: "What a Data Engineer Does" },
+          { topic: "Databases, Warehouses and Lakehouses" },
+          { topic: "File Formats: CSV, JSON and Parquet" },
+        ],
+      },
+      "SQL & Data Modelling": {
+        details:
+          "Write the queries that data work depends on, and shape tables people can use.",
+        project:
+          "Design a star schema for a cinema chain, load made-up data into DuckDB and answer five questions with SQL.",
+        topics: [
+          { topic: "SQL Joins and Window Functions" },
+          { topic: "Data Modelling: Facts and Dimensions" },
+          { topic: "Fast Local Analysis with DuckDB" },
+        ],
+      },
+      "Building Pipelines": {
+        details:
+          "Collect data from outside, and make your jobs safe to run again.",
+        project:
+          "Load a public API into DuckDB each day. Run the same day three times and show that the totals don't change.",
+        topics: [
+          { topic: "Extracting Data from APIs" },
+          { topic: "Pipelines That Are Safe to Run Twice" },
+        ],
+      },
+      "Transforming & Testing": {
+        details:
+          "Keep your logic in one place, test the data and run it all on a schedule.",
+        project:
+          "Turn your pipeline into dbt models with tests, and schedule it with Airflow. Break the data on purpose and see that you are told.",
+        topics: [
+          { topic: "Transforming Data with dbt" },
+          { topic: "Data Quality Tests and Contracts" },
+          { topic: "Scheduling with Airflow" },
+        ],
+      },
+      "Working at Scale": {
+        details:
+          "Events as they happen, tables that many engines can read, and data too big for one machine.",
+        project:
+          "Send a stream of made-up orders through Kafka, store them as an Iceberg table and query yesterday's version.",
+        topics: [
+          { topic: "Streaming with Kafka" },
+          { topic: "Open Table Formats: Apache Iceberg" },
+          { topic: "Big Data with Spark" },
+        ],
+      },
+      "Governance & AI": {
+        details:
+          "Protect people's data, and prepare it for AI systems.",
+        project:
+          "Add masking, an owner and a deletion rule to each of your tables, then build a pipeline that keeps a document search index up to date.",
+        topics: [
+          { topic: "Data Governance and Privacy" },
+          { topic: "Preparing Data for AI" },
         ],
       },
     },

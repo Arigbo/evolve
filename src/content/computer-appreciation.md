@@ -1176,3 +1176,66 @@ Use it as an assistant whose work you check, not an authority.
 - A question about history
 - A request to shorten a letter
 ! Treat what you type as something that could be stored.
+
+# Passkeys and Two-Factor Authentication
+A password can be guessed, stolen or typed into a fake site. Two things make your accounts much safer.
+
+**Two-factor authentication (2FA)** asks for something extra after the password, such as a code from an app like Google Authenticator. A thief with only your password is stopped. Codes by SMS are better than nothing, but someone who takes over your SIM card can receive them.
+
+A **passkey** replaces the password. Your phone or computer keeps a secret key, and you unlock it with your fingerprint, face or screen PIN. There is nothing to remember and nothing to type. It only works on the real website, so a fake page gets nothing.
+
+Start with your email account, because every "forgot password" link goes there. Open its security settings and look for "Passkeys" or "2-Step Verification".
+
+When you set it up, save the **recovery codes** on paper in a safe place. They let you back in if you lose your phone.
+
+Nobody from a bank or a company will ever need your code. If someone asks for it, end the call.
+
+? What does a passkey use to prove it is you?
++ Your device, unlocked by fingerprint, face or PIN
+- Your mother's maiden name
+- A longer password
+! The secret stays on your device and nothing is typed.
+? Which account should you protect first?
++ Your email
+- A game
+- A weather app
+! Password resets for other accounts are sent there.
+? Someone from "the bank" calls and asks for your code. What do you do?
++ End the call and ring the bank on its official number
+- Read it out quickly
+- Text it to them
+! Real staff never need your code.
+
+# Spotting AI Scams and Fake Media
+Software can now copy a voice from a few seconds of audio, put a face on another person's video and write perfect messages in any language. Bad spelling is no longer a reliable sign of a scam.
+
+Common tricks:
+
+* A voice note from "your brother" who needs money urgently from a new number
+* A video of a famous person promoting an investment
+* A job offer that asks for a fee or your BVN
+* A message from "your boss" asking for gift cards
+
+The picture may be perfect, so look at the **request** instead. Is it urgent? Is it secret? Does it ask for money, a code or personal details? Two of those together mean stop.
+
+Then check another way. Call the person on the number you already have. Ask something only they would know. Some families agree on a secret word.
+
+Before you share a shocking video, search for the story on news sites you trust. If nobody else reports it, do not pass it on.
+
+If you have been tricked, call your bank at once. Speed matters more than embarrassment.
+
+? What is a better clue than spelling mistakes?
++ An urgent, secret request for money or codes
+- A long message
+- A message sent at night
+! Fake messages can now be written perfectly.
+? Your sister's voice asks for money from a new number. What do you do?
++ Call her on the number you already have
+- Send it quickly
+- Ask the new number to confirm
+! Check through a channel the scammer does not control.
+? You sent money to a scammer. What comes first?
++ Call your bank immediately
+- Wait a week
+- Delete the messages
+! Fast reports give the best chance of stopping it. Keep the messages as evidence.

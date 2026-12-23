@@ -5,6 +5,7 @@ import Assistant from "@/components/assistant";
 import Cloth from "@/components/cloth";
 import CourseProgress from "@/components/courseProgress";
 import CTA from "@/components/cta";
+import Intro from "@/components/motion/intro";
 import OpenButton from "@/components/openButton";
 import { practicals } from "@/data/practicals";
 import { catalog, getCard, getCourse, getLessons, getModules } from "@/lib/catalog";
@@ -36,13 +37,13 @@ export default async function CoursePage({ params }) {
       <header className="course-hero">
         <Cloth course={id} scale={1.6} id="course" />
         <div className="wrap">
-          <div className="panel">
+          <Intro className="panel">
             <nav aria-label="Breadcrumb">
               <Link href="/courses">Courses</Link>
             </nav>
             <h1>{course.title}</h1>
             <p>{card.blurb}</p>
-          </div>
+          </Intro>
         </div>
       </header>
 
@@ -73,6 +74,12 @@ export default async function CoursePage({ params }) {
         </aside>
 
         <div>
+          <dl className="fit">
+            <div><dt>Level</dt><dd>{card.level}</dd></div>
+            <div><dt>Before you start</dt><dd>{card.before}</dd></div>
+            <div><dt>Where it can lead</dt><dd>{card.leads}</dd></div>
+          </dl>
+
           <section className="prose">
             {[course.intro, course.why, course.tools].map((s) => (
               <div key={s.title}>

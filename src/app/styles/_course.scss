@@ -1,4 +1,5 @@
 .catalogue {
+  .lead { max-width: 56ch; margin-top: 14px; color: var(--muted); font-size: 1.15rem; }
   > .meta { margin: 28px 0 16px; }
   .search { margin-top: 24px; max-width: 640px; }
   .search label { display: block; margin-bottom: 8px; font-weight: 600; }
@@ -47,9 +48,18 @@
   dd { color: var(--ink); font: 700 2.4rem/1 var(--font-display), sans-serif; font-variant-numeric: tabular-nums; }
 }
 
-.curriculum {
-  margin-top: 64px;
-  > h2 { margin-bottom: 16px; }
+.fit {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 20px 32px;
+  margin-bottom: 56px;
+  dt { font-size: 1.05rem; }
+  dd { margin-top: 4px; font-size: 1rem; }
+}
+
+.faq > div { max-width: 860px; }
+.curriculum { margin-top: 64px; > h2 { margin-bottom: 16px; } }
+.curriculum, .faq {
   details { border-top: 1px solid var(--line); &:last-child { border-bottom: 1px solid var(--line); } }
   summary {
     display: flex;
@@ -66,6 +76,18 @@
   }
   details[open] summary svg { rotate: 180deg; }
   details > p { max-width: 68ch; }
+  &.faq details > p { padding-bottom: 24px; color: var(--muted); }
+
+  // Panels open smoothly where the browser can animate to their natural height.
+  @media (prefers-reduced-motion: no-preference) {
+    interpolate-size: allow-keywords;
+    details::details-content {
+      height: 0;
+      overflow: clip;
+      transition: height 0.3s ease, content-visibility 0.3s allow-discrete;
+    }
+    details[open]::details-content { height: auto; }
+  }
   ul { margin-block: 14px 20px; }
   li, li a { min-height: 44px; display: flex; align-items: center; }
   li { border-top: 1px solid var(--line); }

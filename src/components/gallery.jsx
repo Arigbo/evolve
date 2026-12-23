@@ -1,9 +1,10 @@
 import Image from "next/image";
 import { gallery } from "@/data/people";
+import Reveal from "./motion/reveal";
 
 export default function Gallery({ limit }) {
   return (
-    <ul className="gallery">
+    <Reveal as="ul" className="gallery">
       {gallery.slice(0, limit).map(({ src, caption }) => (
         <li key={src}>
           <figure>
@@ -14,6 +15,6 @@ export default function Gallery({ limit }) {
           </figure>
         </li>
       ))}
-    </ul>
+    </Reveal>
   );
 }

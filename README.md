@@ -26,7 +26,9 @@ All are optional and go in `.env.local`:
 - `src/data/frontend-lessons.jsx`: illustrated notes for the first frontend lessons
 - `src/data/practicals.js`: the practical for each course
 - `src/data/people.js`: team, testimonials and photo captions
-- `src/lib/catalog.js`: course order and card text
+- `src/lib/catalog.js`: course order, card text, level, what to know first and where a course leads
+- `src/components/cloth.jsx`: the pattern for each course; a new course needs one
+- `src/components/motion/`: animation, built with GSAP, Lenis and adapted [React Bits](https://github.com/DavidHDev/react-bits) components. All of it switches off for visitors who ask for reduced motion.
 - `src/app/styles/_tokens.scss`: colours for light and dark mode
 
 ## Writing lessons

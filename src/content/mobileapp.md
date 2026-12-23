@@ -1624,3 +1624,214 @@ Collect little, avoid personal details, ask for consent where the law requires i
 - For every tap
 - Never
 ! Unused data is a cost and a privacy risk.
+
+# Building with Expo
+**Expo** is a framework for React Native, and the React Native team recommends using one for new apps. It handles the native parts, so you can write an app for both platforms from any computer, including Windows.
+
+```bash
+npx create-expo-app@latest savings
+cd savings
+npx expo start
+```
+
+Scan the code with your phone and the app opens. When you save a file, it updates in about a second.
+
+You will meet three ways to run it:
+
+* **Expo Go**: a ready-made app for learning. It includes only Expo's own native modules
+* **Development build**: your own version, which can include any native library. Move to this for real projects
+* **Production build**: what goes to the stores
+
+Camera, location, notifications and secure storage come as packages. Install them this way, so the version matches:
+
+```bash
+npx expo install expo-camera
+```
+
+You should not need to edit the `ios` and `android` folders. Settings go in `app.json`, and Expo creates those folders from it.
+
+**EAS Build** makes store-ready files on Expo's servers, which means you can build an iPhone app without owning a Mac. Free plans have monthly limits.
+
+? What is Expo Go for?
++ Trying your app quickly while learning
+- Publishing to the stores
+- Editing photos
+! Real projects move to a development build.
+? Why use `npx expo install`?
++ It picks the version that matches your Expo version
+- It is shorter
+- It removes packages
+! Mismatched native packages cause crashes.
+? How can you build for iPhone without a Mac?
++ With a cloud service such as EAS Build
+- By renaming the Android file
+- You cannot
+! The build runs on machines in the cloud.
+
+# File-Based Navigation with Expo Router
+**Expo Router** turns files into screens. Add a file in the `app` folder and you have a new route.
+
+```
+app/_layout.jsx         the frame around the screens
+app/index.jsx           /
+app/goals/index.jsx     /goals
+app/goals/[id].jsx      /goals/42
+```
+
+A layout decides how screens are shown, for example as a stack:
+
+```jsx
+import { Stack } from "expo-router";
+
+export default function Layout() {
+  return <Stack screenOptions={{ headerTitleAlign: "center" }} />;
+}
+```
+
+Move between screens and read the address:
+
+```jsx
+import { Link, useLocalSearchParams } from "expo-router";
+
+<Link href={`/goals/${goal.id}`}>Open goal</Link>
+
+const { id } = useLocalSearchParams();
+```
+
+Because every screen has an address, **deep links** work without extra code. A notification can open `/goals/42` directly, and the same app can run on the web.
+
+A folder in brackets, such as `(tabs)`, groups screens without changing the address.
+
+Check who may see a screen in the layout, not on each one, so you cannot forget. The server must check too; hiding a screen protects nothing.
+
+? How do you add a screen in Expo Router?
++ Add a file to the `app` folder
+- Edit the Android folder
+- Ask the app store
+! The file's path becomes the route.
+? What does `[id].jsx` match?
++ Any value in that part of the address
+- Only the word "id"
+- Nothing
+! Read it with `useLocalSearchParams`.
+? What do addresses for every screen make easy?
++ Opening a certain screen from a link or notification
+- Charging the phone
+- Smaller fonts
+! These are called deep links.
+
+# Over-the-Air Updates
+A store review can take hours or days. An **over-the-air (OTA) update** sends new JavaScript and images straight to installed apps, so a small fix can reach people the same day.
+
+With EAS Update:
+
+```bash
+eas update --branch production --message "Fix total on receipt"
+```
+
+The app checks when it opens, downloads in the background and uses the new version the next time it starts.
+
+What you can change this way: JavaScript, styles, text and images. What you cannot: native code, permissions, the app icon or anything that needs a new native library. Those need a new build and a review.
+
+A **runtime version** keeps the two in step. An update is only given to builds with the matching number, so new JavaScript never meets old native code.
+
+Be careful, because it reaches everyone quickly:
+
+* Send it to testers first
+* Release to 10% and watch crash reports
+* Know how to go back before you start
+
+Store rules still apply. You may fix and improve your app, but not turn it into a different one that reviewers never saw.
+
+? What can an OTA update change?
++ JavaScript, text and images
+- The camera permission
+- The app's native libraries
+! Native changes need a new build.
+? What does the runtime version prevent?
++ New JavaScript running on an incompatible build
+- Users changing the time
+- Slow downloads
+! Only matching builds receive the update.
+? How should you release an update?
++ To testers, then a small share, then everyone
+- To everyone at once on Friday night
+- Never
+! A small release limits the damage of a mistake.
+
+# Offline-First Apps
+Your users lose signal in lifts, buses and whole towns. An **offline-first** app reads from the phone and syncs with the server when it can.
+
+```jsx
+import * as SQLite from "expo-sqlite";
+import * as Crypto from "expo-crypto";
+
+const db = await SQLite.openDatabaseAsync("shop.db");
+await db.runAsync(
+  "INSERT INTO sales (id, item, amount, synced) VALUES (?, ?, ?, 0)",
+  [Crypto.randomUUID(), "Rice", 1500]
+);
+```
+
+The sale is saved at once, with a flag that says it has not been sent. Later:
+
+* Find rows with `synced = 0`
+* Send them to the server
+* Mark them as synced when the server confirms
+
+Create the id on the phone. If the app sends the same sale twice, the server sees the same id and ignores the second.
+
+**Conflicts** need a rule. If two people edit one record, "the last change wins" is simple and can lose work. For money or stock, record events ("sold 2") rather than totals ("8 left"), then add them up.
+
+Tell people what is happening: "Saved on this phone. 3 waiting to send." Do not show an error for being offline; it is normal.
+
+Test it in aeroplane mode, not only on office Wi-Fi.
+
+? Where does an offline-first app read from first?
++ The phone's own storage
+- The server
+- The app store
+! The screen works with or without signal.
+? Why create the id on the phone?
++ So a repeated upload can be recognised
+- Servers cannot count
+- To save battery
+! The same id means the same sale.
+? Two phones sell the same product offline. What is safest to sync?
++ Each sale as an event
+- Only the final stock number
+- Nothing
+! Events can be added up; totals overwrite each other.
+
+# On-Device AI
+Phones can now run small AI models themselves. The data stays on the phone, it works without a network and each use costs you nothing.
+
+What works well: reading text from a photo, spotting objects, turning speech into text, translating short phrases, suggesting replies, summarising a note.
+
+Your options:
+
+* **Built into the system.** Apple and Google offer models on recent phones. There is nothing to download, but older phones miss out
+* **Ready-made kits** such as Google's ML Kit, for text recognition, barcodes and faces
+* **Your own model**, in a format such as LiteRT (formerly TensorFlow Lite), Core ML or ExecuTorch
+
+The limits are real. A model can add hundreds of megabytes, heats the phone, drains the battery and is weaker than a large one in the cloud. Many people use older Android phones with little memory, so test on one.
+
+A sensible pattern: try the phone first, use a server if the phone can't, and always leave a way to do it by hand.
+
+Say where the work happens. "Your photo stays on this phone" is a feature people care about. Only say it if it is true.
+
+? What is a benefit of running a model on the phone?
++ Data stays on the device and it works offline
+- It is always more accurate
+- It uses no battery
+! It is private and quick, but smaller models are weaker.
+? What should you test with?
++ An older phone with little memory
+- Only the newest phone
+- A desktop screen
+! Many of your users have one.
+? The phone cannot run the model. What should the app do?
++ Use a server or let the user do it by hand
+- Close
+- Show nothing
+! Plan for phones that can't.

@@ -1731,3 +1731,201 @@ In practice, good habits satisfy most of them: write down the purpose, know wher
 - No, AI is exempt
 - Only in schools
 ! New technology does not remove old duties.
+
+# How Large Language Models Work
+A **large language model (LLM)** is a neural network trained to predict the next piece of text. That simple goal, at huge scale, produces something that can explain, translate and write code.
+
+Training happens in stages:
+
+* **Pretraining**: the model reads an enormous amount of text and learns to predict what comes next. It picks up grammar, facts and patterns of reasoning
+* **Instruction tuning**: it learns from examples of questions with good answers
+* **Learning from feedback**: people, or other models, compare answers, and it learns to prefer the better ones. Some are also trained on problems with checkable answers, such as maths and code
+
+To write, the model gives every possible next **token** a probability, picks one, adds it and repeats. **Temperature** controls how adventurous the choice is: low for steady answers, higher for variety.
+
+So it stores patterns, not documents. It can state something false in a confident voice, and it knows nothing after its training date unless you supply it.
+
+For a data scientist this means: measure an LLM like any model. Hold out examples, pick a metric, and compare with a simple method first.
+
+? What is an LLM trained to do at its core?
++ Predict the next token
+- Search the web
+- Store every document word for word
+! Everything else grows from that.
+? What does a low temperature give?
++ More predictable output
+- A cooler computer
+- Longer answers
+! It favours the most likely tokens.
+? How should you judge an LLM for a task?
++ On held-out examples, with a metric
+- By how confident it sounds
+- By its price
+! The same discipline as any other model.
+
+# Transformers and Attention
+Almost every modern language model is a **transformer**, a design published in 2017 in the paper "Attention Is All You Need".
+
+Older recurrent networks read one word at a time and forgot the start of long sentences. A transformer looks at all the words together, and **attention** decides which ones matter to each other.
+
+Take "Amaka put the pot on the fire because it was cold". What was cold? Attention lets "it" draw information from "pot" and "fire" and weigh them up.
+
+Each token makes three vectors: a **query** (what am I looking for?), a **key** (what do I offer?) and a **value** (what I pass on).
+
+```python
+import numpy as np
+
+def attention(Q, K, V):
+    scores = Q @ K.T / np.sqrt(K.shape[-1])
+    weights = np.exp(scores - scores.max(-1, keepdims=True))
+    weights /= weights.sum(-1, keepdims=True)
+    return weights @ V
+```
+
+Every query is compared with every key, so doubling the length makes about four times the work. That is why very long inputs are slow and costly.
+
+Real models run many attention "heads" side by side and stack dozens of layers. The same idea now handles images, sound and proteins.
+
+? What does attention do?
++ Weighs how much each token matters to another
+- Keeps the user interested
+- Counts the words
+! Each token gathers information from the relevant ones.
+? What was a weakness of older recurrent networks?
++ They struggled to remember the start of long text
+- They could only read numbers
+- They needed no data
+! Transformers look at all positions together.
+? Why do long inputs cost more?
++ Every token is compared with every other
+- Long words are banned
+- The internet is slow
+! Double the length, roughly four times the comparisons.
+
+# Fast DataFrames with Polars and DuckDB
+pandas is still the common language of data work. When files get large or slow, two tools help.
+
+**Polars** is a DataFrame library that uses all your processor's cores. In **lazy** mode it plans the whole query before it reads anything:
+
+```python
+import polars as pl
+
+result = (
+    pl.scan_csv("sales.csv")
+    .filter(pl.col("status") == "paid")
+    .group_by("city")
+    .agg(pl.col("amount").sum().alias("total"))
+    .sort("total", descending=True)
+    .collect()
+)
+```
+
+`scan_csv` does not load the file. `collect` runs the plan, and only the needed columns and rows are read.
+
+**DuckDB** does the same with SQL, straight on files:
+
+```python
+import duckdb
+duckdb.sql("SELECT city, sum(amount) FROM 'sales.csv' GROUP BY city").df()
+```
+
+Which to use? If your team thinks in SQL, DuckDB. If you like method chains, Polars. Both convert to pandas for libraries that need it.
+
+Do not rewrite a working notebook that takes two seconds. Change tools when waiting is the problem.
+
+? What does Polars do in lazy mode?
++ Plans the whole query before running it
+- Runs slowly to save power
+- Skips errors
+! It then reads only what the plan needs.
+? What starts the work in the Polars example?
++ `collect()`
+- `scan_csv()`
+- `import`
+! Everything before it only builds the plan.
+? When should you move away from pandas?
++ When size or speed is a real problem
+- As soon as something newer appears
+- Never
+! A tool that is fast enough is fine.
+
+# Using AI Assistants for Analysis
+Assistants inside notebooks and chat tools can write pandas code, suggest charts and explain a statistical test. They save typing. They do not know your data or your question.
+
+What they do well: loading and reshaping code, plots, regular expressions, translating between SQL and pandas, explaining errors.
+
+Where they mislead you:
+
+* Dropping missing rows without telling you
+* Choosing an average when the data is skewed
+* Joining on the wrong column, which quietly doubles rows
+* Describing a correlation as a cause
+
+So work like this. Give it the column names, types and a few made-up rows, not real customer records. Ask for code, not only the conclusion. After each step, check the shape and one number you already know:
+
+```python
+before = len(orders)
+merged = orders.merge(customers, on="customer_id", how="left", validate="many_to_one")
+assert len(merged) == before
+```
+
+`validate` makes pandas stop if a customer appears twice.
+
+Write the question and the method in your own words before you ask. If the assistant suggests something else, you can then argue with it.
+
+? What should you share with an assistant instead of customer records?
++ Column names, types and made-up rows
+- The full customer table
+- Your database password
+! It needs the shape, not the people.
+? What does `validate="many_to_one"` protect you from?
++ Duplicate customers that multiply your rows
+- Slow internet
+- Spelling mistakes
+! pandas raises an error if the right side has repeats.
+? Who chooses the method?
++ You, before asking for code
+- The assistant, always
+- Whoever types fastest
+! You must be able to defend it.
+
+# From Notebook to Production (MLOps)
+A model in a notebook helps nobody. **MLOps** is the work of getting it into use and keeping it healthy.
+
+What changes when you leave the notebook:
+
+* **Code** moves into files with functions and tests
+* **Data** has a version, so you can say what a model was trained on
+* **Experiments** are recorded. A tool such as MLflow saves settings, scores and the model
+* **Serving**: a nightly job that writes predictions to a table is simplest. Use an API only when the answer is needed at once
+* **Monitoring** goes on after launch
+
+```python
+import mlflow
+
+with mlflow.start_run():
+    mlflow.log_params({"max_depth": 6})
+    model.fit(X_train, y_train)
+    mlflow.log_metric("recall", recall_score(y_test, model.predict(X_test)))
+    mlflow.sklearn.log_model(model, name="late_delivery")
+```
+
+Models go stale. **Data drift** means the inputs change: a new city, a new product. **Concept drift** means the meaning changes: a fuel price rise alters what "late" looks like. Compare this week's inputs and results with training, and set an alert.
+
+Always keep the previous version ready, and a simple rule to fall back on.
+
+? What is the simplest way to serve predictions?
++ A scheduled job that writes them to a table
+- A mobile app
+- Emailing the notebook
+! Use a live API only if answers are needed instantly.
+? What is data drift?
++ The inputs change compared with training
+- Losing a hard drive
+- A slow query
+! The model then sees things it did not learn from.
+? Why record experiments?
++ To know which settings and data gave which result
+- To fill the disk
+- Because notebooks need it
+! You will be asked, and you will not remember.
