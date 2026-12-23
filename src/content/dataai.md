@@ -1907,8 +1907,12 @@ with mlflow.start_run():
     mlflow.log_params({"max_depth": 6})
     model.fit(X_train, y_train)
     mlflow.log_metric("recall", recall_score(y_test, model.predict(X_test)))
-    mlflow.sklearn.log_model(model, name="late_delivery")
+    mlflow.sklearn.log_model(
+        model, name="late_delivery",
+        skops_trusted_types=["sklearn.tree._tree.Tree"])
 ```
+
+A saved model file can hide harmful code, so MLflow asks you to name any type it doesn't already trust. Tree models such as random forests need the one above.
 
 Models go stale. **Data drift** means the inputs change: a new city, a new product. **Concept drift** means the meaning changes: a fuel price rise alters what "late" looks like. Compare this week's inputs and results with training, and set an alert.
 

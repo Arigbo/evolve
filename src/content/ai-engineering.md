@@ -475,6 +475,7 @@ def order_status(order_id: str) -> str:
 This uses version 2 of the official Python library. Type hints and the comment become the description the model reads. Try it with the inspector:
 
 ```bash
+uv init
 uv add "mcp[cli]"
 uv run mcp dev server.py
 ```

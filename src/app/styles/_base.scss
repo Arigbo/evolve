@@ -54,7 +54,7 @@ svg.lucide { width: 1.2em; height: 1.2em; flex: none; }
   padding-inline: max(20px, 4vw);
 }
 .section { padding-block: clamp(48px, 7vw, 96px); }
-.section > h2 { margin-bottom: 28px; }
+.section > h2, .how h2, .start h2 { margin-bottom: 28px; }
 .section + .section { padding-top: 0; }
 .meta { color: var(--muted); font-size: 0.9rem; }
 .note { color: var(--muted); font-size: 0.95rem; }
@@ -87,5 +87,5 @@ svg.lucide { width: 1.2em; height: 1.2em; flex: none; }
 .word-mask { padding-bottom: 0.16em; margin-bottom: -0.16em; }
 
 @media print {
-  .intro > *, .reveal > * { visibility: visible !important; opacity: 1 !important; transform: none !important; }
+  .intro > *, .reveal > *, .rise, .prose span, .faq summary, .fan > div { visibility: visible !important; opacity: 1 !important; transform: none !important; }
 }
