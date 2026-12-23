@@ -8,7 +8,7 @@ const UIContext = createContext(null);
 /** Opens the site-wide dialogs: openRequest("contact" | "enrol" | "mentor", course). */
 export const useUI = () => useContext(UIContext);
 
-export default function Providers({ courses, lessons, children }) {
+export default function Providers({ courses, children }) {
   const [request, setRequest] = useState(null);
   const [learning, setLearning] = useState(false);
 
@@ -31,7 +31,6 @@ export default function Providers({ courses, lessons, children }) {
       />
       <LearningDialog
         open={learning}
-        lessons={lessons}
         onClose={() => setLearning(false)}
       />
     </UIContext>

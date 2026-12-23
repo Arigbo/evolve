@@ -37,11 +37,12 @@ export const testimonials = [
   },
 ];
 
+// These photos are AI-generated illustrations, so captions describe how we teach, not real events or people.
 export const gallery = [
-  { src: "/images/hackathon.webp", caption: "Building community at the Fall 2024 college hackathon." },
-  { src: "/images/summit.webp", caption: "A vibrant Q&A session with a guest speaker from a leading tech firm." },
-  { src: "/images/showcase.webp", caption: "Our annual project showcase, where students present their final creations." },
-  { src: "/images/code-review.webp", caption: "Mentors providing one-on-one code reviews during a weekend workshop." },
-  { src: "/images/graduates.webp", caption: "Students celebrating their course completion and new career paths." },
-  { src: "/images/campus-session.webp", caption: "Our team leading a hands-on session at the university campus." },
+  { src: "/photos/hackathon.webp", caption: "Work in a team against the clock." },
+  { src: "/photos/showcase.webp", caption: "Show what you built and explain how it works." },
+  { src: "/photos/code-review.webp", caption: "Go through your code line by line with someone." },
+  { src: "/photos/summit.webp", caption: "Put your questions to people who do the job." },
+  { src: "/photos/workshop.webp", caption: "Get help at your desk when you're stuck." },
+  { src: "/photos/campus-session.webp", caption: "Learn the ideas together, then try them yourself." },
 ];

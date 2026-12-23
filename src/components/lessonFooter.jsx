@@ -1,38 +1,32 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { setDone, setLast, useProgress } from "@/lib/progress";
 
-export default function LessonFooter({ current, course, prev, next }) {
-  const router = useRouter();
+export default function LessonFooter({ current, prev, next }) {
   const isDone = !!useProgress().done[current];
-  useEffect(() => setLast(current), [current]);
+  useEffect(() => {
+    setLast(current);
+  }, [current]);
 
   return (
     <footer className="lesson-footer">
-      <div className="actions">
-        {isDone ? (
-          <p className="completed">
-            <Check aria-hidden="true" /> Lesson completed{" "}
-            <button type="button" className="link" onClick={() => setDone(current, false)}>
-              Undo
-            </button>
-          </p>
-        ) : (
-          <button
-            type="button"
-            className="btn"
-            onClick={() => {
-              setDone(current, true);
-              router.push(next ? next.href : course);
-            }}
-          >
-            {next ? "Complete and continue" : "Complete the course"}
+      {isDone ? (
+        <p className="completed">
+          <Check aria-hidden="true" /> Lesson completed{" "}
+          <button type="button" className="link" onClick={() => setDone(current, false)}>
+            Undo
           </button>
-        )}
-      </div>
+        </p>
+      ) : (
+        <p className="completed">
+          Know this already?{" "}
+          <button type="button" className="link" onClick={() => setDone(current, true)}>
+            Mark as complete
+          </button>
+        </p>
+      )}
       <nav aria-label="Previous and next lesson">
         {prev && (
           <Link href={prev.href} rel="prev">

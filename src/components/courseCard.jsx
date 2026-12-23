@@ -9,10 +9,7 @@ export default function CourseCard({ course, match }) {
         <h3>{course.title}</h3>
         <p>{match ? <>Covers <strong>{match}</strong></> : course.blurb}</p>
         <p className="meta">
-          {course.moduleCount} modules, {course.topicCount} topics
-          {course.lessonCount > 0 && (
-            <span className="tag">{course.lessonCount} lessons online</span>
-          )}
+          {course.lessonCount ? `${course.lessonCount} lessons` : `${course.topicCount} topics`} and a practical
         </p>
       </div>
     </Link>

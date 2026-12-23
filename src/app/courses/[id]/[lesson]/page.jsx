@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import Assistant from "@/components/assistant";
 import LessonNav from "@/components/lessonNav";
 import LessonFooter from "@/components/lessonFooter";
+import Quiz from "@/components/quiz";
 import RichText from "@/components/richText";
 import { catalog, getCard, getLessonBody, getLessons } from "@/lib/catalog";
 
@@ -32,7 +33,7 @@ export default async function LessonPage({ params }) {
   const index = lessons.findIndex((l) => l.id === lesson);
   if (index < 0) notFound();
   const current = lessons[index];
-  const { notes, summary } = getLessonBody(id, lesson);
+  const { notes, text, questions } = getLessonBody(id, lesson);
   const slim = lessons.map(({ href, title, module }) => ({ href, title, module }));
 
   return (
@@ -46,7 +47,7 @@ export default async function LessonPage({ params }) {
         </nav>
         <h1>{current.title}</h1>
         <div className="prose lesson-text">
-          {notes ? (
+          {notes && (
             <>
               {notes.paragraph1}
               {notes.paragraph2}
@@ -57,13 +58,23 @@ export default async function LessonPage({ params }) {
               <div className="example">{notes.paragraph4}</div>
               {notes.paragraph5}
             </>
-          ) : (
-            <RichText text={summary} />
           )}
+          {text && <RichText text={text} />}
         </div>
+        {questions.length > 0 && (
+          <Quiz
+            key={current.href}
+            lesson={current.href}
+            questions={questions}
+            next={
+              slim[index + 1]
+                ? { href: slim[index + 1].href, label: "Next lesson" }
+                : { href: `${card.href}/practical`, label: "Go to the practical" }
+            }
+          />
+        )}
         <LessonFooter
           current={current.href}
-          course={card.href}
           prev={slim[index - 1] || null}
           next={slim[index + 1] || null}
         />

@@ -7,7 +7,7 @@ import CTA from "@/components/cta";
 import Gallery from "@/components/gallery";
 import OpenButton from "@/components/openButton";
 import { testimonials } from "@/data/people";
-import { catalog, getLessons } from "@/lib/catalog";
+import { catalog, getCard, getLessons } from "@/lib/catalog";
 
 const reasons = [
   ["Expert instructors", "Learn from seasoned professionals with years of industry experience and a passion for teaching."],
@@ -15,8 +15,10 @@ const reasons = [
   ["Career support", "From resume reviews to interview prep, we'll help you land your dream job after graduation."],
 ];
 
+const firstLesson = (id) => ({ ...getLessons(id)[0], course: getCard(id).title });
+
 export default function Home() {
-  const lessons = getLessons("frontend");
+  const total = catalog.reduce((n, c) => n + c.lessonCount, 0);
   return (
     <main id="main">
       <section className="hero">
@@ -37,8 +39,8 @@ export default function Home() {
         </div>
         <div className="hero-photo">
           <Image
-            src="/images/classroom.webp"
-            alt="An instructor writing on a whiteboard in front of a full class with laptops"
+            src="/photos/classroom.webp"
+            alt="Students working on laptops at long desks in a sunlit classroom"
             fill
             priority
             sizes="(max-width: 900px) 100vw, 58vw"
@@ -66,18 +68,19 @@ export default function Home() {
           <div>
             <h2>Start reading today</h2>
             <p>
-              All {lessons.length} frontend lessons are open to read, from how the
-              internet works to deploying with Git. No account needed.
+              {total} lessons are free to read, no account needed. Finish with a
+              short test to check what you learned. New to computers? Begin with
+              the first course here.
             </p>
-            <Link href={lessons[0].href} className="btn">
-              Start lesson one
+            <Link href="/courses" className="btn">
+              See all courses
             </Link>
           </div>
           <ol>
-            {lessons.slice(0, 5).map((l) => (
+            {["computer-appreciation", "frontend", "backend", "cybersecurity"].map(firstLesson).map((l) => (
               <li key={l.href}>
                 <Link href={l.href}>
-                  {l.title} <ArrowRight aria-hidden="true" />
+                  <span>{l.title}<small>{l.course}</small></span> <ArrowRight aria-hidden="true" />
                 </Link>
               </li>
             ))}
@@ -88,8 +91,8 @@ export default function Home() {
       <section className="wrap section split">
         <div className="photo">
           <Image
-            src="/images/workshop.webp"
-            alt="A mentor presenting a frontend project to students at their laptops"
+            src="/photos/workshop.webp"
+            alt="A mentor pointing out something in the code on a student&apos;s laptop"
             fill
             sizes="(max-width: 900px) 100vw, 600px"
           />
@@ -123,7 +126,7 @@ export default function Home() {
       </section>
 
       <section className="wrap section">
-        <h2>Moments from our sessions</h2>
+        <h2>What learning here looks like</h2>
         <Gallery limit={3} />
       </section>
 

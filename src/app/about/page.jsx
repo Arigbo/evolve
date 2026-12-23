@@ -20,8 +20,8 @@ export default function About() {
     <main id="main">
       <section className="about-hero">
         <Image
-          src="/images/graduates.webp"
-          alt="Evolve graduates celebrating with their certificates"
+          src="/photos/graduates.webp"
+          alt="Six people laughing together around laptops in a classroom"
           fill
           priority
           sizes="100vw"
@@ -56,8 +56,8 @@ export default function About() {
         </div>
         <div className="photo">
           <Image
-            src="/images/team.webp"
-            alt="Five members of the Evolve team in the office"
+            src="/photos/team.webp"
+            alt="Three people planning at a whiteboard covered in boxes and arrows"
             fill
             sizes="(max-width: 900px) 100vw, 600px"
           />
@@ -92,7 +92,7 @@ export default function About() {
       </section>
 
       <section className="wrap section">
-        <h2>Our community</h2>
+        <h2>What learning here looks like</h2>
         <Gallery />
       </section>
 

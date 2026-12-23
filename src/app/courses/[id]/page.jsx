@@ -6,6 +6,7 @@ import Cloth from "@/components/cloth";
 import CourseProgress from "@/components/courseProgress";
 import CTA from "@/components/cta";
 import OpenButton from "@/components/openButton";
+import { practicals } from "@/data/practicals";
 import { catalog, getCard, getCourse, getLessons, getModules } from "@/lib/catalog";
 
 export const dynamicParams = false;
@@ -26,6 +27,8 @@ export default async function CoursePage({ params }) {
   if (!course) notFound();
   const card = getCard(id);
   const modules = getModules(id);
+  const practical = practicals[id];
+  const hasTests = getLessons(id).every((l) => l.hasTest);
   const lessons = getLessons(id).map(({ href, title }) => ({ href, title }));
 
   return (
@@ -47,20 +50,23 @@ export default async function CoursePage({ params }) {
         <aside>
           <dl className="facts">
             <div><dt>Modules</dt><dd>{card.moduleCount}</dd></div>
-            <div><dt>Topics</dt><dd>{card.topicCount}</dd></div>
+            <div><dt>{card.lessonCount ? "Lessons" : "Topics"}</dt><dd>{card.lessonCount || card.topicCount}</dd></div>
           </dl>
-          {lessons.length > 0 ? (
-            <CourseProgress lessons={lessons} />
-          ) : (
-            <p className="note">
-              Lesson notes for this course aren&apos;t online yet. Apply to join, or
-              read the full curriculum here.
-            </p>
+          {lessons.length > 0 && (
+            <>
+              <p className="note">
+                Free to read.{hasTests && " Every lesson ends with a short test."}
+              </p>
+              <CourseProgress lessons={lessons} />
+            </>
+          )}
+          {lessons.length === 0 && (
+            <p className="note">Lessons for this course are being written. The curriculum and practical are here to read.</p>
           )}
           <OpenButton
             type="enrol"
             course={course.title}
-            className={lessons.length ? "btn quiet" : "btn"}
+            className="btn quiet"
           >
             Apply for this course
           </OpenButton>
@@ -106,6 +112,13 @@ export default async function CoursePage({ params }) {
                 </p>
               </details>
             ))}
+          </section>
+
+          <section className="practical-card">
+            <h2>Course practical: {practical.title}</h2>
+            <p>{practical.brief}</p>
+            <p className="meta">{practical.steps.length} steps, about {practical.time}</p>
+            <Link href={`${card.href}/practical`} className="btn">See the practical</Link>
           </section>
         </div>
       </div>

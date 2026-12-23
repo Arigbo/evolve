@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
 import Providers from "@/components/providers";
-import { catalog, getLessons } from "@/lib/catalog";
+import { catalog } from "@/lib/catalog";
 import "./styles/main.scss";
 
 const display = Funnel_Display({ subsets: ["latin"], variable: "--font-display" });
@@ -25,7 +25,6 @@ export const viewport = {
 };
 
 export default function RootLayout({ children }) {
-  const lessons = getLessons("frontend").map(({ href, title }) => ({ href, title }));
   return (
     <html
       lang="en"
@@ -35,7 +34,7 @@ export default function RootLayout({ children }) {
         <a href="#main" className="skip">
           Skip to content
         </a>
-        <Providers courses={catalog.map((c) => c.title)} lessons={lessons}>
+        <Providers courses={catalog.map((c) => c.title)}>
           <Header />
           {children}
           <Footer />
