@@ -1,0 +1,31 @@
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --ink: #17151f;
+  --muted: #5a5768;
+  --line: #dcdae6;
+  --tint: #efeefc;
+  --brand: #3b2fd6; // links, buttons, focus
+  --brand-strong: #2a20a8;
+  --on-brand: #ffffff;
+  --field: #3b2fd6; // full-bleed colour bands, same in both themes
+  --sun: #ffc533;
+  --on-sun: #17151f;
+  --error: #b3261e;
+  --radius: 10px;
+  --header: 68px;
+
+  @media (prefers-color-scheme: dark) {
+    color-scheme: dark;
+    --bg: #131120;
+    --ink: #f1effa;
+    --muted: #b1adc4;
+    --line: #37334d;
+    --tint: #1f1b36;
+    --brand: #a9a2ff;
+    --brand-strong: #c6c1ff;
+    --on-brand: #17123f;
+    --field: #2c23a3;
+    --error: #ffb4ab;
+  }
+}
