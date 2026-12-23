@@ -83,7 +83,6 @@
     > div { padding: 16px; }
   }
 }
-.tag { padding: 1px 8px; border-radius: 6px; background: var(--sun); color: var(--on-sun); font-weight: 600; }
 
 .cta {
   padding-block: clamp(40px, 5vw, 72px);
@@ -115,7 +114,7 @@
 }
 
 // Forms
-input:not([type="radio"]), select, textarea {
+input:not([type="radio"], [type="checkbox"]), select, textarea {
   width: 100%;
   min-height: 48px;
   padding: 10px 14px;
@@ -141,6 +140,7 @@ textarea { resize: vertical; }
   .dialog-body { display: grid; gap: 16px; padding: 24px clamp(18px, 5vw, 32px) 32px; }
   header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-right: -10px; }
   h2 { font-size: 1.6rem; }
+  .learning-course { display: grid; gap: 8px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
   form, .sent { display: grid; gap: 16px; }
   form > p { color: var(--muted); }
   label { display: grid; gap: 6px; font-weight: 600; }

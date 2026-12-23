@@ -22,12 +22,29 @@ All are optional and go in `.env.local`:
 ## Where things are
 
 - `src/data/courses.jsx`: course descriptions, modules and topics
-- `src/data/frontend-lessons.jsx`: full lesson notes for the frontend course
+- `src/content/<course>.md`: lesson text and the test for each topic
+- `src/data/frontend-lessons.jsx`: illustrated notes for the first frontend lessons
+- `src/data/practicals.js`: the practical for each course
 - `src/data/people.js`: team, testimonials and photo captions
 - `src/lib/catalog.js`: course order and card text
 - `src/app/styles/_tokens.scss`: colours for light and dark mode
 
-A topic becomes a readable lesson when it has an `id` and `content` in `courses.jsx`.
-Lesson diagrams show up once the file named in `frontend-lessons.jsx` is added to `public/`.
+## Writing lessons
+
+Each lesson in `src/content` starts with the exact topic title from `courses.jsx`:
+
+```
+# Input Devices
+Lesson text with **bold**, `code`, "* " lists and fenced code blocks.
+
+? Which device turns a paper form into a digital image?
++ A scanner
+- A monitor
+- A speaker
+! Scanners read the page in; monitors and speakers send information out.
+```
+
+Write at least three questions, with the right answer first. The site mixes the order.
+Run `npm run check:content` to find topics with a missing lesson or test.
 
 Lesson progress is saved in the visitor's browser; there are no accounts.

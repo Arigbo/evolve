@@ -1,5 +1,7 @@
 import { courseData } from "@/data/courses";
 import { frontendLessons } from "@/data/frontend-lessons";
+import { getContent } from "./content";
+import { plainTitle, slugify, toChoices } from "./parseLessons";
 
 // Display order and card copy. Everything else comes from courseData.
 const cards = [
@@ -13,7 +15,9 @@ const cards = [
   ["cybersecurity", "Find vulnerabilities, defend networks and respond when something goes wrong."],
 ];
 
-/** Modules of a course, each topic marked with a lesson URL when notes exist. */
+const lessonId = ({ id, topic }) => id || slugify(topic);
+
+/** Modules of a course, each topic marked with a lesson URL when it has notes. */
 export function getModules(courseId) {
   return Object.entries(courseData[courseId].subjects).map(
     ([title, { details, project, topics }], index) => ({
@@ -21,10 +25,14 @@ export function getModules(courseId) {
       title,
       details,
       project,
-      topics: topics.map(({ id, topic, content }) => ({
-        id: id || null,
-        title: topic.replaceAll("`", ""),
-        href: id && content ? `/courses/${courseId}/${id}` : null,
+      topics: topics.map((t) => ({
+        id: lessonId(t),
+        hasTest: !!getContent(courseId, t.topic)?.questions.length,
+        title: plainTitle(t.topic),
+        href:
+          t.content || getContent(courseId, t.topic)?.text
+            ? `/courses/${courseId}/${lessonId(t)}`
+            : null,
       })),
     })
   );
@@ -60,15 +68,20 @@ export function getLessons(courseId) {
   );
 }
 
-/** Lesson body: the full notes when written, otherwise the topic's own text. */
-export function getLessonBody(courseId, lessonId) {
+/** Lesson body: illustrated notes, written text or both, and the test at the end. */
+export function getLessonBody(courseId, id) {
   const topic = Object.values(courseData[courseId].subjects)
     .flatMap((s) => s.topics)
-    .find((t) => t.id === lessonId);
+    .find((t) => lessonId(t) === id);
   if (!topic) return null;
+  const content = getContent(courseId, topic.topic);
   const notes =
-    courseId === "frontend" && Object.hasOwn(frontendLessons, lessonId)
-      ? frontendLessons[lessonId]
+    courseId === "frontend" && Object.hasOwn(frontendLessons, id)
+      ? frontendLessons[id]
       : null;
-  return { summary: topic.content, notes };
+  return {
+    notes,
+    text: content?.text || (notes ? "" : topic.content),
+    questions: (content?.questions || []).map(toChoices),
+  };
 }
