@@ -68,9 +68,9 @@ export default function Home() {
           <div>
             <h2>Start reading today</h2>
             <p>
-              {total} lessons are free to read, no account needed. Finish with a
-              short test to check what you learned. New to computers? Begin with
-              the first course here.
+              {total} lessons are free to read, no account needed. Each one ends
+              with a short test, and each course has a practical to build. New
+              to computers? Begin with the first course here.
             </p>
             <Link href="/courses" className="btn">
               See all courses
