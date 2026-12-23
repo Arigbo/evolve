@@ -1,4 +1,5 @@
-Intro, Reveal, ClothRibbon, FlowingMenu and ScrollStack are adapted from
+ClothRibbon, FanCards, FlowingMenu, Intro, ReadText, Reveal, RiseHeading, ScrollStack
+and Slides are adapted from
 [React Bits](https://github.com/DavidHDev/react-bits), copyright (c) 2026 David Haz,
 used under its MIT + Commons Clause licence:
 

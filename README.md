@@ -28,7 +28,7 @@ All are optional and go in `.env.local`:
 - `src/data/people.js`: team, testimonials and photo captions
 - `src/lib/catalog.js`: course order, card text, level, what to know first and where a course leads
 - `src/components/cloth.jsx`: the pattern for each course; a new course needs one
-- `src/components/motion/`: animation, built with GSAP, Lenis and adapted [React Bits](https://github.com/DavidHDev/react-bits) components. All of it switches off for visitors who ask for reduced motion.
+- `src/components/motion/`: animation, built with GSAP, Lenis and adapted [React Bits](https://github.com/DavidHDev/react-bits) components. All of it switches off for visitors who ask for reduced motion. The slides in the home and about heroes are listed at the top of each page's file.
 - `src/app/styles/_tokens.scss`: colours for light and dark mode
 
 ## Writing lessons

@@ -1969,7 +1969,7 @@ new Worker("emails", async (job) => {
 }, { connection });
 ```
 
-This uses BullMQ, which keeps jobs in Redis. Cloud services such as Amazon SQS do the same work.
+This uses BullMQ, which keeps jobs in Redis. Install it with `npm install bullmq ioredis`. Cloud services such as Amazon SQS do the same work.
 
 Three rules:
 
@@ -2041,10 +2041,9 @@ A **webhook** is an API call in reverse: another service calls you when somethin
 
 ```js
 app.post("/webhooks/payments", express.raw({ type: "*/*" }), async (req, res) => {
-  const expected = crypto.createHmac("sha512", SECRET).update(req.body).digest("hex");
-  const given = req.get("x-signature") ?? "";
-  if (given.length !== expected.length ||
-      !crypto.timingSafeEqual(Buffer.from(given), Buffer.from(expected)))
+  const expected = crypto.createHmac("sha512", SECRET).update(req.body).digest();
+  const given = Buffer.from(req.get("x-signature") ?? "", "hex");
+  if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected))
     return res.sendStatus(401);
 
   await queue.add("payment", JSON.parse(req.body));

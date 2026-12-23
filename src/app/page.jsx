@@ -1,16 +1,19 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Check, ChevronDown } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import Cloth from "@/components/cloth";
 import CourseCard from "@/components/courseCard";
 import CTA from "@/components/cta";
-import Gallery from "@/components/gallery";
+import Faq from "@/components/faq";
 import ClothRibbon from "@/components/motion/clothRibbon";
 import FlowingMenu from "@/components/motion/flowingMenu";
 import Intro from "@/components/motion/intro";
-import Parallax from "@/components/motion/parallax";
+import PhotoStrip from "@/components/motion/photoStrip";
 import Reveal from "@/components/motion/reveal";
+import RiseHeading from "@/components/motion/riseHeading";
 import ScrollStack from "@/components/motion/scrollStack";
+import Slides from "@/components/motion/slides";
+import Story from "@/components/motion/story";
 import OpenButton from "@/components/openButton";
 import { testimonials } from "@/data/people";
 import { practicals } from "@/data/practicals";
@@ -25,19 +28,66 @@ const starts = [
   ["I want to protect people and systems", "cybersecurity"],
 ];
 
+const slides = [
+  {
+    title: "Start from the very beginning",
+    course: "computer-appreciation",
+    src: "/photos/classroom.webp",
+    alt: "Students working on laptops at long desks in a sunlit classroom",
+    position: "60% 60%",
+  },
+  {
+    title: "Build your first website",
+    course: "frontend",
+    src: "/photos/hackathon.webp",
+    alt: "Teams crowded around laptops in a busy hall",
+  },
+  {
+    title: "Put AI inside a real product",
+    course: "ai-engineering",
+    src: "/photos/code-review.webp",
+    alt: "Two people reading code together on a large screen",
+  },
+  {
+    title: "Test your idea on real people",
+    course: "ui-ux",
+    src: "/photos/showcase.webp",
+    alt: "Someone showing their work on a laptop to two visitors",
+  },
+].map((slide) => {
+  const { href, title } = getCard(slide.course);
+  return { ...slide, href, link: title };
+});
+
 const reasons = [
-  ["You build from the first week", "Every module ends with a project, and every course ends with a bigger one you can show an employer and explain."],
-  ["Someone checks your work", "Apply for a course and a mentor can go through your project with you: what works, what to fix and why."],
-  ["The courses keep up", "Alongside the basics, each career course has a module on what teams use now, such as TypeScript, GitOps, passkeys and AI tools."],
-  ["Help with the next step", "When you're ready to apply for work, we help with your CV and practise interviews with you."],
+  {
+    title: "You build from the first week",
+    text: "Every module ends with a project, and every course ends with a bigger one you can show an employer and explain.",
+    src: "/photos/workshop.webp",
+  },
+  {
+    title: "Someone checks your work",
+    text: "Apply for a course and a mentor can go through your project with you: what works, what to fix and why.",
+    src: "/photos/code-review.webp",
+  },
+  {
+    title: "The courses keep up",
+    text: "Alongside the basics, each career course has a module on what teams use now, such as TypeScript, GitOps, passkeys and AI tools.",
+    src: "/photos/team.webp",
+  },
+  {
+    title: "Help with the next step",
+    text: "When you're ready to apply for work, we help with your CV and practise interviews with you.",
+    src: "/photos/summit.webp",
+  },
 ];
 
 const questions = [
-  ["Do I need any experience?", "Not for most courses. Computer Appreciation starts from switching the machine on. AI Engineering and Data Engineering expect basic Python. Each course page says what you need before you start."],
-  ["What does it cost?", "Reading the lessons, taking the tests and following the practicals is free, and you don't need an account. If you'd like a mentor or guided training, apply from a course page and we'll reply with the details."],
-  ["Is it still worth learning to code now that AI can write it?", "Yes. AI tools write a lot of code, and someone still has to decide what to build, notice when the code is wrong and fix it when it breaks. That's why our courses teach the basics first and AI tools after."],
-  ["What computer do I need?", "You can read every lesson on a phone. For the practicals, most ordinary laptops are fine. The practical's page lists anything extra."],
-  ["How is my progress saved?", "In the browser you're using, on that device only. Clearing your browser data removes it."],
+  ["Do I need any experience?", "Not for most courses. Computer Appreciation starts from switching the machine on. AI Engineering and Data Engineering expect basic Python. Each course page says what you need before you start.", "computer-appreciation"],
+  ["What does it cost?", "Reading the lessons, taking the tests and following the practicals is free, and you don't need an account. If you'd like a mentor or guided training, apply from a course page and we'll reply with the details.", "ai-at-work"],
+  ["Is it still worth learning to code now that AI can write it?", "Yes. AI tools write a lot of code, and someone still has to decide what to build, notice when the code is wrong and fix it when it breaks. That's why our courses teach the basics first and AI tools after.", "ai-engineering"],
+  ["What computer do I need?", "You can read every lesson on a phone. For the practicals, most ordinary laptops are fine. The practical's page lists anything extra.", "mobileapp"],
+  ["How is my progress saved?", "In the browser you're using, on that device only. Clearing your browser data removes it.", "cybersecurity"],
 ];
 
 const sample = getLessonBody("ai-at-work", "how-ai-gets-things-wrong");
@@ -65,15 +115,12 @@ export default function Home() {
             </OpenButton>
           </div>
         </Intro>
-        <Parallax className="hero-photo">
-          <Image
-            src="/photos/classroom.webp"
-            alt="Students working on laptops at long desks in a sunlit classroom"
-            fill
-            priority
-            sizes="(max-width: 900px) 100vw, 58vw"
-          />
-        </Parallax>
+        <Slides
+          className="hero-photo"
+          label="Photos of what you can learn"
+          sizes="(max-width: 900px) 100vw, 58vw"
+          slides={slides}
+        />
         <ClothRibbon>
           {catalog.map((c) => (
             <Cloth key={c.id} course={c.id} id={`ribbon-${c.id}`} />
@@ -82,7 +129,7 @@ export default function Home() {
       </section>
 
       <section className="wrap section">
-        <h2>Where are you starting from?</h2>
+        <RiseHeading>Where are you starting from?</RiseHeading>
         <FlowingMenu
           items={starts.map(([title, id]) => {
             const { href, title: course } = getCard(id);
@@ -103,7 +150,7 @@ export default function Home() {
 
       <section className="how">
         <div className="wrap">
-          <h2>How a course works</h2>
+          <RiseHeading>How a course works</RiseHeading>
           <ScrollStack>
             <li>
               <article>
@@ -180,7 +227,7 @@ export default function Home() {
 
       <section className="wrap section">
         <div className="head">
-          <h2>All courses</h2>
+          <RiseHeading>All courses</RiseHeading>
           <Link href="/courses" className="more">
             Search all topics <ArrowRight aria-hidden="true" />
           </Link>
@@ -192,30 +239,14 @@ export default function Home() {
         </Reveal>
       </section>
 
-      <section className="wrap section split">
-        <Parallax className="photo">
-          <Image
-            src="/photos/workshop.webp"
-            alt="A mentor pointing out something in the code on a student&apos;s laptop"
-            fill
-            sizes="(max-width: 900px) 100vw, 600px"
-          />
-        </Parallax>
-        <div>
-          <h2>We don&apos;t just teach theory</h2>
-          <Reveal as="dl" className="reasons">
-            {reasons.map(([title, text]) => (
-              <div key={title}>
-                <dt>{title}</dt>
-                <dd>{text}</dd>
-              </div>
-            ))}
-          </Reveal>
-        </div>
+      <section className="wrap section">
+        <Story items={reasons}>
+          <RiseHeading>We don&apos;t just teach theory</RiseHeading>
+        </Story>
       </section>
 
       <section className="wrap section">
-        <h2>What graduates say</h2>
+        <RiseHeading>What graduates say</RiseHeading>
         <Reveal className="quotes">
           {testimonials.map((t) => (
             <figure key={t.name}>
@@ -229,25 +260,9 @@ export default function Home() {
         </Reveal>
       </section>
 
-      <section className="wrap section">
-        <h2>What learning here looks like</h2>
-        <Gallery limit={3} />
-      </section>
+      <PhotoStrip title="What learning here looks like" />
 
-      <section className="wrap section faq">
-        <h2>Questions people ask first</h2>
-        <div>
-          {questions.map(([q, a]) => (
-            <details key={q} name="faq">
-              <summary>
-                <h3>{q}</h3>
-                <ChevronDown aria-hidden="true" />
-              </summary>
-              <p>{a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
+      <Faq title="Questions people ask first" items={questions} />
 
       <CTA title="Not sure where to start?" action="Contact us">
         Tell us about your goals and we&apos;ll help you find the right course.
