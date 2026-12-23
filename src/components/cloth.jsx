@@ -25,6 +25,15 @@ const prints = {
   cybersecurity: ["#17151f", "#ff8a5c", (
     <><path d="m20 2 18 18-18 18L2 20z" /><path d="m20 12 8 8-8 8-8-8z" fill="currentColor" stroke="none" /></>
   )],
+  "ai-at-work": ["#ff7a45", "#2b1036", (
+    <><path d="M20 3v14M20 23v14M3 20h14M23 20h14" /><path d="m8 8 6 6M26 26l6 6M32 8l-6 6M14 26l-6 6" /><circle cx="20" cy="20" r="3.5" fill="currentColor" stroke="none" /></>
+  )],
+  "ai-engineering": ["#5b1fa6", "#7df0c5", (
+    <><path d="M8 8h24v24H8zM8 8l24 24M32 8 8 32" /><circle cx="8" cy="8" r="4.5" fill="currentColor" stroke="none" /><circle cx="32" cy="8" r="4.5" fill="currentColor" stroke="none" /><circle cx="8" cy="32" r="4.5" fill="currentColor" stroke="none" /><circle cx="32" cy="32" r="4.5" fill="currentColor" stroke="none" /></>
+  )],
+  "data-engineering": ["#0a5e6b", "#ffcf5c", (
+    <><path d="M0 8h12l16 24h12M0 32h12L28 8h12" /><rect x="15" y="15" width="10" height="10" fill="currentColor" stroke="none" /></>
+  )],
 };
 
 /** Decorative pattern fill for a course; the parent sets its size. */
@@ -36,7 +45,8 @@ export default function Cloth({ course, scale = 1, id }) {
       <pattern id={pid} width="40" height="40" patternUnits="userSpaceOnUse" patternTransform={`scale(${scale})`}>
         <g fill="none" stroke="currentColor" strokeWidth="2.5">{motif}</g>
       </pattern>
-      <rect width="100%" height="100%" fill={`url(#${pid})`} />
+      {/* One tile larger than its box, so it can drift without showing an edge. */}
+      <rect x="-20%" y="-60" width="140%" height="calc(100% + 120px)" fill={`url(#${pid})`} style={{ "--tile": `${40 * scale}px` }} />
     </svg>
   );
 }

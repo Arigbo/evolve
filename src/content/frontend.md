@@ -2247,3 +2247,216 @@ Practise with a friend: one repository, two people, a small site. Protect `main`
 - It finds every bug
 - It is required by Git
 ! Nobody has to argue about commas.
+
+# TypeScript for React
+**TypeScript** is JavaScript with types. You say what shape your data has, and the editor tells you about mistakes before the browser does. Most new React projects use it.
+
+```tsx
+type Event = {
+  id: string;
+  title: string;
+  price: number | null;   // null means free
+};
+
+type Props = { event: Event; onSave: (id: string) => void };
+
+export function EventCard({ event, onSave }: Props) {
+  return (
+    <article>
+      <h3>{event.title}</h3>
+      <p>{event.price === null ? "Free" : `₦${event.price}`}</p>
+      <button onClick={() => onSave(event.id)}>Save</button>
+    </article>
+  );
+}
+```
+
+If you write `event.titel`, or forget that `price` can be `null`, you get a red line straight away.
+
+You rarely need types everywhere. Describe props, API data and shared functions; TypeScript works out the rest. Avoid `any`, which switches checking off.
+
+Types disappear when the code is built. They do not check what an API really sends, so validate outside data with a library such as Zod.
+
+TypeScript 7 came out in July 2026 with a much faster compiler, and strict checking is now on unless you turn it off.
+
+? What does TypeScript add to JavaScript?
++ Types that catch mistakes before the code runs
+- A new browser
+- Faster internet
+! The browser still runs ordinary JavaScript.
+? What does `price: number | null` mean?
++ It is a number or it is null
+- It is always zero
+- It is text
+! TypeScript then makes you handle both.
+? Do types check the data an API sends while the site is running?
++ No, validate it yourself
+- Yes, always
+- Only on Fridays
+! Types are removed when the code is built.
+
+# Next.js and Server Components
+**Next.js** is a framework built on React. It gives you routing, server rendering and image handling without assembling them yourself. This website runs on it.
+
+Files decide the addresses:
+
+```
+app/page.jsx               ->  /
+app/courses/page.jsx       ->  /courses
+app/courses/[id]/page.jsx  ->  /courses/anything
+```
+
+Components run on the **server** by default. They can read data directly and send no JavaScript to the visitor:
+
+```jsx
+export default async function Courses() {
+  const courses = await getCourses();
+  return courses.map((c) => <CourseCard key={c.id} course={c} />);
+}
+```
+
+When you need a click, a form or `useState`, put `"use client"` at the top of that file. Keep those files small, at the edges of the page, so phones download less.
+
+Pages can be built in advance (**static**), or made for each request (**dynamic**). A course page is the same for everyone, so static is right. A basket is not.
+
+Learn React first. Next.js makes much more sense once state, props and effects feel normal.
+
+? Where do components run by default in the Next.js App Router?
++ On the server
+- In the visitor's browser only
+- In the database
+! Add `"use client"` for parts that need interaction.
+? Which component needs `"use client"`?
++ A search box that uses `useState`
+- A paragraph of text
+- A footer with links
+! State and click handlers run in the browser.
+? Which page is best built in advance?
++ A course description that is the same for everyone
+- A shopping basket
+- A bank balance
+! Static pages are fast because the work is already done.
+
+# Tailwind CSS
+**Tailwind CSS** gives you small classes that each do one thing. You style in the markup instead of in a separate file.
+
+```html
+<button class="rounded-lg bg-indigo-700 px-5 py-3 font-semibold
+               text-white hover:bg-indigo-800 focus-visible:outline-2
+               md:text-lg">
+  Save event
+</button>
+```
+
+`md:` applies from medium screens upwards, `hover:` when the pointer is over it. Only the classes you use end up in the final file.
+
+Since version 4 you set it up in CSS:
+
+```css
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #3b2fd6;
+}
+```
+
+That creates classes such as `bg-brand` and `text-brand`.
+
+People like it because names are decided for you and styles never leak between pages. The cost is long class lists. When you repeat one, make a component, not a new class.
+
+Tailwind does not replace CSS knowledge. `flex`, `grid` and `gap-4` are the CSS you already learned, with shorter names. If you do not understand the property, the class will not help.
+
+? What is a utility class?
++ A class that does one small styling job
+- A class for administrators
+- A JavaScript function
+! `px-5` sets left and right padding, and nothing else.
+? What does `md:text-lg` do?
++ Uses larger text from medium screens upwards
+- Makes text medium weight
+- Hides text on phones
+! The prefix sets when the class applies.
+? You repeat the same long class list on ten buttons. What should you do?
++ Make a Button component
+- Copy it an eleventh time
+- Stop using buttons
+! Then you change it in one place.
+
+# Testing with Vitest and Playwright
+Tests let you change code without fear. Two kinds give the most value on the frontend.
+
+**Unit tests** check one function. Vitest runs them in milliseconds:
+
+```js
+import { expect, test } from "vitest";
+import { formatPrice } from "./price";
+
+test("free events say Free", () => {
+  expect(formatPrice(0)).toBe("Free");
+});
+```
+
+**Browser tests** use the site as a person would. Playwright controls real browsers:
+
+```js
+import { expect, test } from "@playwright/test";
+
+test("a visitor can save an event", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Save Lagos Tech Fair" }).click();
+  await page.getByRole("link", { name: "Saved" }).click();
+  await expect(page.getByText("Lagos Tech Fair")).toBeVisible();
+});
+```
+
+`getByRole` finds things by what they are and what they are called, as a screen reader does. If the test cannot find your button, some of your users cannot either.
+
+Test what matters: signing in, searching, paying. Do not test that React works. When you fix a bug, write the test first and see it fail.
+
+? What does Playwright test?
++ The site in a real browser, as a visitor uses it
+- Only CSS colours
+- The speed of your keyboard
+! It clicks, types and checks what appears.
+? Why prefer `getByRole` over a CSS class?
++ It matches what users see and survives style changes
+- It is longer
+- Classes are not allowed in tests
+! It also reveals buttons with no proper name.
+? You fix a bug. What should you write first?
++ A test that fails because of the bug
+- A new feature
+- A comment saying sorry
+! It proves the fix works and stops the bug coming back.
+
+# Coding with AI Assistants
+Tools such as GitHub Copilot, Cursor and Claude Code can complete lines, explain errors and change several files at once. Many teams now expect you to use one well.
+
+A good way to work:
+
+* **Explain the goal and the limits.** "Add a filter by city. Use the existing `Select`. No new packages."
+* **Keep steps small.** Commit before each one, so you can go back
+* **Read every line.** If you cannot explain it, do not merge it
+* **Run it.** Test the empty case, the slow network, the keyboard
+
+Watch for packages that do not exist, old ways of doing things, missing accessibility, and secret keys placed in browser code.
+
+Never paste passwords or customers' data into a tool your employer has not approved.
+
+While you are learning, try first and ask afterwards. "Explain why this fails" teaches you more than "fix it". In an interview, or when the tool is wrong at midnight, what you understand is what counts.
+
+? What should you do before asking an assistant for a large change?
++ Commit your work so you can go back
+- Delete your tests
+- Turn off Git
+! Small, saved steps are easy to undo.
+? The assistant suggests a package you have never heard of. What do you do?
++ Check that it exists and is trustworthy
+- Install it at once
+- Rename it
+! Assistants sometimes invent names, and attackers register them.
+? Which request helps you learn most?
++ "Explain why this fails"
+- "Fix everything"
+- "Write my whole project"
+! Understanding is what stays with you.

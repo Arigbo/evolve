@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import Assistant from "@/components/assistant";
 import LessonNav from "@/components/lessonNav";
 import LessonFooter from "@/components/lessonFooter";
+import ReadingProgress from "@/components/motion/readingProgress";
 import Quiz from "@/components/quiz";
 import RichText from "@/components/richText";
 import { catalog, getCard, getLessonBody, getLessons } from "@/lib/catalog";
@@ -39,6 +40,7 @@ export default async function LessonPage({ params }) {
   return (
     <main id="main" className="wrap lesson-layout">
       <LessonNav course={{ title: card.title, href: card.href }} lessons={slim} current={current.href} />
+      <ReadingProgress key={current.href} target=".lesson-text" />
       <article>
         <nav aria-label="Breadcrumb" className="crumbs">
           <Link href="/courses">Courses</Link>

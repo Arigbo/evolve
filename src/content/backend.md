@@ -1895,3 +1895,231 @@ Do this in the first minute of a project. GitHub offers templates for each langu
 - Ignore it twice
 - Delete it
 ! The exclamation mark makes an exception to earlier rules.
+
+# TypeScript on Node.js
+Most new Node.js projects use **TypeScript**, because servers pass data between many functions and a wrong shape causes real damage.
+
+Recent versions of Node.js can run a `.ts` file directly. Node removes the types and runs the rest:
+
+```bash
+node server.ts
+```
+
+It does **not** check the types. Do that separately, in your editor and in CI:
+
+```bash
+npx tsc --noEmit
+```
+
+Types describe what you expect. Outside data can be anything, so check it at the door:
+
+```ts
+import { z } from "zod";
+
+const NewOrder = z.object({
+  productId: z.string(),
+  quantity: z.number().int().positive(),
+});
+type NewOrder = z.infer<typeof NewOrder>;
+
+app.post("/orders", async (req, res) => {
+  const result = NewOrder.safeParse(req.body);
+  if (!result.success) return res.status(400).json({ error: "Invalid order" });
+  res.status(201).json(await createOrder(result.data));
+});
+```
+
+One definition gives you both the check at run time and the type.
+
+Moving an old project? Change one file at a time, beginning with the ones other files import.
+
+? What happens when Node runs a `.ts` file directly?
++ It removes the types without checking them
+- It checks every type first
+- It refuses
+! Run `tsc --noEmit` to check.
+? Why validate `req.body` if you have types?
++ Types do not check data that arrives while running
+- Validation makes it longer
+- Types are only for CSS
+! A client can send anything.
+? What does `z.infer` do?
++ Creates the type from the validation schema
+- Sends an email
+- Guesses the user's name
+! One source for both the type and the check.
+
+# Background Jobs and Queues
+A user signs up. Your server saves the account, sends an email, resizes a photo and tells the sales team. If it does all that before replying, they wait eight seconds. If the email service is down, they get an error.
+
+Do the essential part, then put the rest on a **queue**. A separate **worker** handles it.
+
+```js
+import { Queue, Worker } from "bullmq";
+const connection = { host: "localhost", port: 6379 };
+
+const emails = new Queue("emails", { connection });
+await emails.add("welcome", { userId: 42 }, {
+  attempts: 5,
+  backoff: { type: "exponential", delay: 1000 },
+});
+
+new Worker("emails", async (job) => {
+  await sendWelcome(job.data.userId);
+}, { connection });
+```
+
+This uses BullMQ, which keeps jobs in Redis. Cloud services such as Amazon SQS do the same work.
+
+Three rules:
+
+* A job may run twice, so make that harmless
+* Put an id in the job, not the whole user, so the worker reads current data
+* Jobs that keep failing go to a **dead letter** list, and someone looks at it
+
+Run the worker as its own process, so heavy work never slows the API.
+
+? Which work belongs in a queue?
++ Sending a welcome email
+- Checking the password during login
+- Returning the page
+! Anything the user does not need to wait for.
+? Why put only the user's id in the job?
++ The worker then reads up-to-date data
+- Ids are encrypted
+- Queues refuse names
+! A copied record may be old by the time it runs.
+? What is a dead letter list?
++ Jobs that failed every attempt and need attention
+- Deleted emails
+- Users who left
+! Do not let failures vanish silently.
+
+# Caching with Redis
+A **cache** keeps the answer to an expensive question so you do not work it out again. **Redis** (or its open-source relative **Valkey**) holds data in memory and replies in under a millisecond.
+
+```js
+async function getProduct(id) {
+  const key = `product:${id}`;
+  const saved = await redis.get(key);
+  if (saved) return JSON.parse(saved);
+
+  const product = await db.product.find(id);
+  await redis.set(key, JSON.stringify(product), { EX: 300 });
+  return product;
+}
+```
+
+`EX: 300` removes it after 300 seconds.
+
+The hard part is stale data. When a price changes, delete the key in the same function that saves the new price. The time limit is your safety net if you forget one.
+
+Good things to cache: product lists, settings, results from slow APIs. Do not cache account balances, or anything where being one minute out of date does harm.
+
+**Put the user in the key** if the answer depends on the user. `orders` shared by everyone will show one customer another's orders.
+
+First check that you need it. A missing index is a more common cause of slowness, and easier to fix.
+
+? What does `EX: 300` do?
++ Removes the value after 300 seconds
+- Stores 300 copies
+- Limits it to 300 users
+! The time limit stops old data living for ever.
+? A product's price changes. What should happen to the cache?
++ Delete that product's key
+- Nothing, ever
+- Restart the server
+! The next request then reads the new price.
+? Why is a key named `orders` dangerous for personal orders?
++ One customer could receive another's data
+- It is too short
+- Redis blocks that word
+! Include the user's id in the key.
+
+# Webhooks and Idempotency
+A **webhook** is an API call in reverse: another service calls you when something happens. Payment companies such as Paystack, Flutterwave and Stripe use them to say "this payment succeeded".
+
+```js
+app.post("/webhooks/payments", express.raw({ type: "*/*" }), async (req, res) => {
+  const expected = crypto.createHmac("sha512", SECRET).update(req.body).digest("hex");
+  const given = req.get("x-signature") ?? "";
+  if (given.length !== expected.length ||
+      !crypto.timingSafeEqual(Buffer.from(given), Buffer.from(expected)))
+    return res.sendStatus(401);
+
+  await queue.add("payment", JSON.parse(req.body));
+  res.sendStatus(200);
+});
+```
+
+The header's name and the method differ by provider, so follow their documentation.
+
+* **Check the signature.** Otherwise anyone can tell you they have paid
+* **Reply quickly**, and do the work in a queue
+* **Expect repeats.** If your reply is lost, they send it again
+
+Handling a repeat safely is **idempotency**. Save each event's id in a column marked unique. If the insert fails, you have seen it already, so stop.
+
+It works in the other direction too. Send an **idempotency key** when you create a payment, so a retry does not charge the customer twice.
+
+? What is a webhook?
++ A call another service makes to your server when something happens
+- A type of database
+- A browser plug-in
+! You give them the address to call.
+? Why check the signature?
++ To be sure the message came from the provider
+- To make it faster
+- To translate it
+! Without it, anyone could fake a payment.
+? The same payment event arrives twice. What should happen?
++ The second is recognised by its id and ignored
+- The customer gets two orders
+- The server stops
+! Store event ids in a unique column.
+
+# Adding AI Features to an API
+Adding a language model to a backend is mostly normal backend work, with a slow, costly and unpredictable service behind it.
+
+```js
+app.post("/api/summary", requireUser, limit({ perHour: 20 }), async (req, res) => {
+  const note = await db.note.find({ id: req.body.noteId, ownerId: req.user.id });
+  if (!note) return res.sendStatus(404);
+
+  const text = await askModel({
+    system: "Summarise the note in three short points.",
+    prompt: note.text.slice(0, 20_000),
+    signal: AbortSignal.timeout(30_000),
+  });
+  res.json({ text });
+});
+```
+
+Look at what surrounds the model call:
+
+* The user is signed in and has a **limit**, because each call costs money
+* The note is fetched by owner, so nobody can summarise someone else's
+* The input has a maximum length and the call has a timeout
+* The key stays on the server
+
+Decide what users see when it fails. Showing the note without a summary is fine. A blank page is not.
+
+Treat the reply as untrusted text. Escape it before showing it, and validate it before saving it as data.
+
+Want to go further? The AI Engineering course covers search over your own documents, tools and testing.
+
+? Why limit how often each user can call the feature?
++ Every call costs money and can be abused
+- Models get tired
+- To make it look exclusive
+! Without a limit, one script can run up a large bill.
+? In the example, why search by `ownerId`?
++ So users can only summarise their own notes
+- To sort the notes
+- The model needs it
+! It is an access check in the query itself.
+? The model is down. What is a good response?
++ Show the page without the summary and say so
+- Show a blank page
+- Wait for ever
+! The main feature should keep working.

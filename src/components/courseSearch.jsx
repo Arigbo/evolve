@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Search } from "lucide-react";
 import CourseCard from "./courseCard";
+import Reveal from "./motion/reveal";
 
 /** Finds courses by title, or by any module or topic they contain. */
 function search(courses, query) {
@@ -14,7 +15,7 @@ function search(courses, query) {
   });
 }
 
-const suggestions = ["React", "Docker", "Python", "Figma", "Git"];
+const suggestions = ["AI agents", "React", "Python", "Figma", "Passkeys"];
 
 export default function CourseSearch({ courses }) {
   const [query, setQuery] = useState("");
@@ -46,14 +47,14 @@ export default function CourseSearch({ courses }) {
       <p className="meta" role="status">
         {query.trim()
           ? `${results.length} ${results.length === 1 ? "course matches" : "courses match"} “${query.trim()}”`
-          : `${courses.length} courses`}
+          : `${courses.length} courses, all free to read`}
       </p>
       {results.length ? (
-        <div className="course-grid">
+        <Reveal className="course-grid">
           {results.map((r) => (
             <CourseCard key={r.course.id} {...r} />
           ))}
-        </div>
+        </Reveal>
       ) : (
         <div className="empty">
           <p>No course covers that yet. Try a broader word, or see everything.</p>

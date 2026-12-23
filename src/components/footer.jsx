@@ -10,7 +10,7 @@ export default function Footer() {
       <div className="wrap">
         <div>
           <Logo />
-          <p>Hands-on, project-based training for careers in tech.</p>
+          <p>Free lessons, a test after each one and a real project in every course.</p>
         </div>
         <nav aria-label="Courses" className="footer-courses">
           <h2>Courses</h2>

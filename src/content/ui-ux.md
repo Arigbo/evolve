@@ -1455,3 +1455,137 @@ Learn the basics of **Git** too: a repository, a commit, a branch, a pull reques
 - Nothing
 - Your browser history
 ! Others need to know how it affects their screens.
+
+# AI Tools in the Design Process
+AI can now turn a sentence into a screen, a sketch into a prototype and a prototype into working code. Figma, among others, has this built in. The first draft has become cheap, so choosing well matters more.
+
+Useful places for it:
+
+* **Research**: group interview notes into themes, then check each theme against the notes
+* **Exploring**: ask for five different layouts, not one finished one
+* **Content**: realistic names, prices and long titles instead of lorem ipsum
+* **Prototypes**: something people can click in an hour
+
+Where it does not replace you:
+
+* It cannot tell you what users need. An invented "AI persona" agrees with you; a real person surprises you
+* Its layouts are averages of what exists, so everything starts to look alike
+* It often misses contrast, focus order and error states
+
+Work from your own design system. Give the tool your components, colours and spacing, and reject what does not follow them.
+
+In your portfolio, say where you used AI and what you decided. Employers want to see your judgement.
+
+? What is the best use of AI while exploring layouts?
++ Asking for several different directions
+- Accepting the first one
+- Skipping research
+! Variety gives you something to choose between.
+? Why can't AI personas replace interviews?
++ They do not hold real users' needs or surprises
+- They are too expensive
+- They only speak French
+! Only real people show you what you did not expect.
+? What do generated screens often get wrong?
++ Contrast, focus order and error states
+- The number of pixels
+- The file name
+! Check accessibility and awkward cases yourself.
+
+# Designing AI Features People Can Trust
+A normal button does the same thing every time. An AI feature may be right on Monday and wrong on Tuesday. Your design has to prepare people for that.
+
+* **Set expectations.** Say what it can do in one line, with two examples. "Ask about your orders" beats "Ask me anything"
+* **Show where answers come from.** Link to the source next to the claim
+* **Make correction easy.** Edit, undo, try again, or do it by hand
+* **Match confidence to risk.** Suggesting a playlist can be casual. Suggesting a dose cannot
+* **Label it.** People should know which text or picture was generated
+
+Suggest, don't take over. A draft reply the user can change feels helpful. A reply sent without asking feels like theft.
+
+Design the bad moments first: no answer, a wrong answer, a slow answer, a question outside its job. "I don't have your delivery details. Speak to our team" is a good screen.
+
+Then test with people, and look for two problems: those who trust it too much and those who give up on it. Both mean the design is not telling the truth clearly enough.
+
+? What best helps users to judge an AI answer?
++ A link to its source beside the claim
+- A bigger font
+- A friendly robot picture
+! People can then check it.
+? Which is the better welcome text?
++ "Ask about your orders"
+- "Ask me anything"
+- "I am very clever"
+! Clear limits prevent disappointment.
+? A user accepts every suggestion without reading. What does that show?
++ They trust the feature too much
+- The design is perfect
+- They dislike it
+! Good design supports the right amount of trust.
+
+# Chat and Agent Interfaces
+Chat is flexible, but it is hard work for the user: a blank box gives no clue what to type. Use it when requests vary a lot. For three fixed choices, use three buttons.
+
+When you do use chat:
+
+* Offer a few starting suggestions
+* Show the answer as it is written, with a **Stop** button
+* Mix in normal parts: a date picker is better than asking for "DD/MM/YYYY"
+* Keep earlier conversations easy to find
+* Announce new messages to screen readers, without moving the focus
+
+**Agents** take actions, so they need more:
+
+* **Plan**: show the steps before starting
+* **Progress**: "Checked 3 of 5 suppliers", not a spinner
+* **Approval**: before paying, sending or deleting, show exactly what will happen
+* **Control**: pause, change or cancel at any time
+* **History**: what it did, with a way to undo
+
+A good approval says "Send ₦45,000 to Ada Foods". A bad one says "Allow this action?". If you ask too often, people click yes without reading. Save it for things that are hard to undo.
+
+? When is chat a poor choice?
++ When there are only a few fixed choices
+- When requests vary a lot
+- When users have questions
+! Buttons are quicker and clearer.
+? What should an approval message show?
++ The exact action and its details
+- "Are you sure?"
+- Only a green button
+! People can only agree to what they understand.
+? Why not ask for approval at every step?
++ People stop reading and just click yes
+- It uses more colour
+- Agents dislike it
+! Keep it for actions that are hard to undo.
+
+# WCAG 2.2 in Practice
+**WCAG** is the international standard for accessible websites and apps. Many laws and contracts ask for level AA. Version 2.2 added rules that affect everyday design.
+
+* **Target size**: buttons and links at least 24 by 24 pixels, or with enough space around them. For thumbs, aim for 44
+* **Focus not hidden**: when someone moves with the Tab key, a sticky header or cookie bar must not cover the selected item
+* **Dragging**: anything you can drag needs another way, such as up and down buttons
+* **Accessible sign-in**: do not depend on memory or puzzles. Allow pasting and password managers
+* **No repeated typing**: do not ask for the same details twice in one process
+* **Consistent help**: keep contact links in the same place on every page
+
+Older rules still catch the most problems: text contrast of 4.5 to 1, labels on form fields, and everything usable by keyboard.
+
+Automatic checkers find only some faults. Put your mouse away and complete your main task with the keyboard. Then try it with a screen reader such as TalkBack or VoiceOver. Ten minutes will teach you more than a report.
+
+? What is the smallest target size at level AA in WCAG 2.2?
++ 24 by 24 pixels, or enough spacing
+- 5 by 5 pixels
+- 200 by 200 pixels
+! 44 is a more comfortable goal for touch.
+? A list is sorted by dragging. What else is needed?
++ Another way, such as up and down buttons
+- A louder sound
+- Nothing
+! Some people cannot drag.
+? What does an automatic checker miss?
++ Many problems that only show in real use
+- Nothing
+- All colour problems
+! Test with a keyboard and a screen reader as well.

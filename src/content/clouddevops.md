@@ -1719,3 +1719,216 @@ Compare the saving with the time it takes. Two days of work to save $5 a month i
 - The lowest bill at any price
 - Stopping use of the cloud
 ! Spending more can be right if it brings more value.
+
+# GitOps with Argo CD
+With **GitOps**, a Git repository describes what should be running, and software keeps the cluster the same as the repository. Nobody runs commands on production by hand.
+
+**Argo CD** is a popular tool for Kubernetes. (Flux is another.) You point it at a folder:
+
+```yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: shop
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/kora/deploy
+    targetRevision: main
+    path: shop/production
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: shop
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+```
+
+`selfHeal` puts things back if someone changes the cluster directly. `prune` removes what you removed from Git, so use it with care.
+
+What you gain:
+
+* The history shows who changed what, and why
+* To undo a release, revert the commit
+* A lost cluster can be rebuilt from the repository
+* Your CI system no longer needs the keys to production
+
+Keep application code and deployment files in separate repositories, so a new image version does not trigger a new build. Never put plain passwords in Git, not even in a private repository.
+
+? In GitOps, what describes the desired state?
++ A Git repository
+- A wiki page
+- The newest engineer
+! Software makes the cluster match it.
+? How do you undo a bad release?
++ Revert the commit
+- Log in and edit the pods
+- Delete the cluster
+! The tool then applies the earlier version.
+? What does `selfHeal` do?
++ Reverses changes made directly in the cluster
+- Repairs broken hardware
+- Restarts Git
+! The repository stays the source of truth.
+
+# Platform Engineering
+In a small company, developers set up their own servers. With 20 teams, that means 20 ways to do it and a lot of waiting. **Platform engineering** builds an internal product that makes the good way the easy way.
+
+A developer might run one command or fill in one form and get:
+
+* A repository with tests and a pipeline
+* A database and a web address
+* Logs, dashboards and alerts
+* Safe security settings from the start
+
+These ready-made routes are called **golden paths**. Teams may leave them, but then they look after the extra work themselves.
+
+Tools include Backstage for a portal and catalogue of services, Terraform or Crossplane for infrastructure, and Argo CD for releases. The tools matter less than the approach: treat developers as customers. Watch them work, fix the thing that wastes most time, and measure.
+
+Useful measures come from **DORA** research: how often you deploy, how long a change takes to reach users, how often a change fails and how quickly you recover.
+
+A common mistake is building a big portal that nobody asked for. Begin with one good template that three teams really use.
+
+? What is a golden path?
++ A supported, ready-made way to do a common task
+- An expensive server
+- A secret network
+! It makes the good way the easy way.
+? Who are a platform team's customers?
++ The company's own developers
+- Shoppers
+- Cloud providers
+! Listen to them as you would to any customer.
+? What is a good first step?
++ One template that a few teams really use
+- A huge portal
+- Banning all other tools
+! Prove it helps before you build more.
+
+# OpenTelemetry
+Every monitoring product used to need its own code in your app. **OpenTelemetry** is an open standard for producing traces, metrics and logs once and sending them to any tool that supports it.
+
+* A **trace** follows one request through your services. Each step is a **span**, with a start, an end and details
+* A **metric** is a number over time, such as requests per second
+* A **log** is a message, which can carry the trace's id
+
+Many libraries are covered automatically. In Python:
+
+```bash
+pip install opentelemetry-distro opentelemetry-exporter-otlp
+opentelemetry-bootstrap -a install
+OTEL_SERVICE_NAME=orders opentelemetry-instrument python app.py
+```
+
+Then add spans where your own logic matters:
+
+```python
+from opentelemetry import trace
+tracer = trace.get_tracer("orders")
+
+with tracer.start_as_current_span("check_stock") as span:
+    span.set_attribute("items", len(items))
+```
+
+Data usually goes to a **Collector**, a small service that can filter, remove private values and forward to Grafana, Jaeger, Datadog or others. To change product, you change the Collector, not your code.
+
+Keep every trace with an error and a small share of the rest. Storing everything is expensive.
+
+? What is the main gain of OpenTelemetry?
++ Add it once and send the data to any supporting tool
+- It makes servers faster
+- It replaces testing
+! You are not tied to one vendor.
+? What is a span?
++ One timed step inside a trace
+- The width of a chart
+- A full day of logs
+! Spans together show where the time went.
+? What does the Collector do?
++ Receives, filters and forwards the data
+- Collects payments
+- Writes your code
+! It is a good place to remove private values.
+
+# Secrets Management
+A **secret** is anything that gives access: a password, an API key, a certificate. Leaked keys are found by automated scanners within minutes and used to run up bills or steal data.
+
+Better places for them, from simple to strong:
+
+* Environment variables set by your host, never in Git
+* A secrets manager such as AWS Secrets Manager, Google Secret Manager or HashiCorp Vault, which controls access and records each use
+* **No stored secret at all**
+
+The last is the goal. GitHub Actions, for example, can prove who it is to your cloud and get access for a few minutes:
+
+```yaml
+permissions:
+  id-token: write
+  contents: read
+steps:
+  - uses: aws-actions/configure-aws-credentials@v5
+    with:
+      role-to-assume: arn:aws:iam::123456789012:role/deploy
+      aws-region: eu-west-1
+```
+
+There is no key to steal. This is called **OIDC federation**.
+
+If a secret leaks, **replace it first**. Deleting the commit is not enough, because copies exist. Then check the logs for how it was used.
+
+Turn on secret scanning in your repository, and give each service its own key so that you can change one without breaking the rest.
+
+? A key was pushed to a public repository. What comes first?
++ Replace the key
+- Delete the commit and relax
+- Rename the repository
+! Assume it has already been copied.
+? What does OIDC federation avoid?
++ Storing a long-lived cloud key in CI
+- Using Git
+- Writing tests
+! Access is granted for minutes, on proof of identity.
+? Why give each service its own key?
++ You can change or remove one without breaking others
+- It looks tidy
+- Keys are lonely
+! It also limits what a thief can reach.
+
+# Securing the Build Pipeline
+Your app is mostly other people's code: packages, base images, build tools. Attackers know this, and aim at the **supply chain** rather than at you.
+
+What to do, roughly in order:
+
+* **Lock versions.** Commit the lock file and install from it with `npm ci`
+* **Wait a few days** before taking brand new releases, except urgent security fixes. Many bad packages are found quickly
+* **Pin actions to a commit**, not a tag. A tag can be moved to different code
+* **Scan** packages and images with a tool such as Trivy, and fix what is serious and reachable
+* **Start from small images.** Less software, fewer holes
+
+```yaml
+- uses: actions/checkout@<full-commit-sha>  # v5
+```
+
+```bash
+trivy image --severity HIGH,CRITICAL shop:1.4.2
+```
+
+An **SBOM** is a list of everything inside a release. When the next big hole is announced, it answers "are we affected?" in minutes.
+
+**Signing** an image, for example with Sigstore's `cosign`, proves that your pipeline built it. The cluster can then refuse anything unsigned. The **SLSA** framework describes levels to work towards.
+
+? Why pin an action to a commit instead of a tag?
++ A tag can be moved to different code
+- Commits are shorter
+- Tags cost money
+! A commit's id always means the same code.
+? What is an SBOM?
++ A list of the components in a release
+- A kind of server
+- A payment form
+! It tells you quickly whether a new hole affects you.
+? What does signing an image prove?
++ Your pipeline built it and it was not changed
+- It has no bugs
+- It is small
+! It proves origin, not quality.
