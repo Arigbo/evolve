@@ -792,21 +792,23 @@ It returns whole **kobo**, because amounts with decimals add up inexactly (`0.1 
 ```jsx
 const amountRef = useRef(null);
 
-<TextInput
-  value={title}
-  onChangeText={setTitle}
-  accessibilityLabel="What was it for?"
-  returnKeyType="next"
-  submitBehavior="submit"
-  onSubmitEditing={() => amountRef.current?.focus()}
-/>
-<TextInput
-  ref={amountRef}
-  value={amount}
-  onChangeText={setAmount}
-  accessibilityLabel="Amount in naira"
-  keyboardType="decimal-pad"
-/>
+<>
+  <TextInput
+    value={title}
+    onChangeText={setTitle}
+    accessibilityLabel="What was it for?"
+    returnKeyType="next"
+    submitBehavior="submit"
+    onSubmitEditing={() => amountRef.current?.focus()}
+  />
+  <TextInput
+    ref={amountRef}
+    value={amount}
+    onChangeText={setAmount}
+    accessibilityLabel="Amount in naira"
+    keyboardType="decimal-pad"
+  />
+</>
 ```
 
 The key on the keyboard leads to the next field, and nobody has to close the keyboard and look for it. `submitBehavior="submit"` keeps the keyboard open in between.
