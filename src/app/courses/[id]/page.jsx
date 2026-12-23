@@ -91,15 +91,17 @@ export default async function CoursePage({ params }) {
           </section>
 
           <section className="curriculum">
-            <h2>Curriculum</h2>
+            <h2>Your path through the course</h2>
+            <p className="note">Each module builds on the ones before it. If you know a subject already, take its tests and move on.</p>
             {modules.map((m, i) => (
               <details key={m.id} id={m.id} open={i === 0}>
                 <summary>
-                  <h3>{m.title}</h3>
-                  <span className="meta">{m.topics.length} topics</span>
+                  <h3><span className="step">{m.number}</span>{m.title}</h3>
+                  <span className="meta">{m.topics.length} lessons</span>
                   <ChevronDown aria-hidden="true" />
                 </summary>
                 <p>{m.details}</p>
+                <p className="outcome"><strong>By the end you can</strong> {m.outcome[0].toLowerCase() + m.outcome.slice(1)}</p>
                 <ul>
                   {m.topics.map((t) => (
                     <li key={t.title}>

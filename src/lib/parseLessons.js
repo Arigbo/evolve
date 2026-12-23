@@ -1,7 +1,8 @@
 // Reads the lesson files in src/content. Each lesson is:
 //
 //   # Topic title             must match the topic in courses.jsx
-//   Lesson text               **bold**, *italic*, `code`, "* " lists, ``` blocks
+//   Lesson text               **bold**, *italic*, `code`, "## " headings, lists, ``` blocks
+//   ## Try it                 an exercise, shown in its own box
 //   ? Question
 //   + Right answer
 //   - Wrong answer            (two of these)

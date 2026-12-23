@@ -92,10 +92,12 @@ const lessonId = ({ id, topic }) => id || slugify(topic);
 /** Modules of a course, each topic marked with a lesson URL when it has notes. */
 export function getModules(courseId) {
   return Object.entries(courseData[courseId].subjects).map(
-    ([title, { details, project, topics }], index) => ({
+    ([title, { details, outcome, project, topics }], index) => ({
       id: `module-${index + 1}`,
       title,
+      number: index + 1,
       details,
+      outcome,
       project,
       topics: topics.map((t) => ({
         id: lessonId(t),
@@ -136,7 +138,7 @@ export function getLessons(courseId) {
   return getModules(courseId).flatMap((m) =>
     m.topics
       .filter((t) => t.href)
-      .map((t) => ({ ...t, module: m.title, moduleId: m.id }))
+      .map((t) => ({ ...t, module: m.title, moduleId: m.id, moduleNumber: m.number }))
   );
 }
 

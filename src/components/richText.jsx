@@ -8,8 +8,8 @@ export function Inline({ text }) {
   });
 }
 
-/** Renders the small markdown subset lessons use: paragraphs, "* " lists and ``` code blocks. */
-export default function RichText({ text }) {
+/** Paragraphs, "## " headings, "* " and "1. " lists, and ``` code blocks. */
+function blocks(text) {
   return text
     .trim()
     .split(/^(```[^\n]*\n[\s\S]*?\n```)$/m)
@@ -18,6 +18,15 @@ export default function RichText({ text }) {
     .map((block, i) => {
       if (block.startsWith("```"))
         return <pre key={i} tabIndex={0}><code>{block.split("\n").slice(1, -1).join("\n")}</code></pre>;
+      if (block.startsWith("## ")) return <h2 key={i}>{block.slice(3)}</h2>;
+      if (/^\d+\. /.test(block))
+        return (
+          <ol key={i}>
+            {block.split(/\n\d+\. /).map((item, j) => (
+              <li key={j}><Inline text={item.replace(/^\d+\. /, "")} /></li>
+            ))}
+          </ol>
+        );
       if (block.startsWith("* "))
         return (
           <ul key={i}>
@@ -28,4 +37,20 @@ export default function RichText({ text }) {
         );
       return <p key={i}><Inline text={block} /></p>;
     });
+}
+
+/** Renders the small markdown subset lessons use. The closing "## Try it" exercise gets its own box. */
+export default function RichText({ text }) {
+  const [lesson, exercise] = text.split(/^## Try it$/m);
+  return (
+    <>
+      {blocks(lesson)}
+      {exercise && (
+        <section className="try">
+          <h2>Try it</h2>
+          {blocks(exercise)}
+        </section>
+      )}
+    </>
+  );
 }
