@@ -487,7 +487,7 @@ export const frontendLessons = {
         declaration, followed by an <code>&lt;html&gt;</code> root element
         containing <code>&lt;head&gt;</code> (metadata) and{" "}
         <code>&lt;body&gt;</code> (visible content). Tags can have attributes,
-        like <code>&lt;img src="logo.png" alt="Logo"&gt;</code>, to specify
+        like <code>&lt;img src=&quot;logo.png&quot; alt=&quot;Logo&quot;&gt;</code>, to specify
         behavior or metadata.
       </p>
     ),
@@ -596,7 +596,7 @@ export const frontendLessons = {
         (e.g., <code>GET</code> or <code>POST</code>). Input types like{" "}
         <code>text</code>, <code>password</code>, <code>checkbox</code>, and{" "}
         <code>radio</code> define user interaction. For instance,{" "}
-        <code>&lt;input type="email"&gt;</code> validates email formats.
+        <code>&lt;input type=&quot;email&quot;&gt;</code> validates email formats.
       </p>
     ),
     paragraph3: (
@@ -613,8 +613,8 @@ export const frontendLessons = {
       <p>
         <strong>Practical Example</strong>: A contact form on{" "}
         <strong>myapp.com/contact</strong> uses{" "}
-        <code>&lt;input type="text" name="name"&gt;</code> and{" "}
-        <code>&lt;textarea name="message"&gt;</code>. Submitting sends a{" "}
+        <code>&lt;input type=&quot;text&quot; name=&quot;name&quot;&gt;</code> and{" "}
+        <code>&lt;textarea name=&quot;message&quot;&gt;</code>. Submitting sends a{" "}
         <code>POST</code> request to <code>api.myapp.com/submit</code>, with the
         server responding with a success message.
       </p>
@@ -626,7 +626,7 @@ export const frontendLessons = {
         devices. <strong>Pitfall</strong>: Missing <code>required</code>{" "}
         attributes can lead to incomplete submissions.{" "}
         <strong>Accessibility Note</strong>: Use{" "}
-        <code>&lt;label for="id"&gt;</code> to link labels to inputs for screen
+        <code>&lt;label for=&quot;id&quot;&gt;</code> to link labels to inputs for screen
         readers.
       </p>
     ),
@@ -642,7 +642,7 @@ export const frontendLessons = {
       <p>
         <strong>ARIA</strong> (Accessible Rich Internet Applications) roles and
         attributes enhance web accessibility, ensuring content is usable by
-        people with disabilities. For example, adding <code>role="button"</code>{" "}
+        people with disabilities. For example, adding <code>role=&quot;button&quot;</code>{" "}
         to a custom button on <strong>example.com</strong> helps screen readers
         identify it as interactive.
       </p>
@@ -652,15 +652,15 @@ export const frontendLessons = {
         ARIA roles like <code>navigation</code>, <code>dialog</code>, or{" "}
         <code>alert</code> define the purpose of elements, while attributes like{" "}
         <code>aria-label</code> or <code>aria-hidden</code> provide additional
-        context. For instance, <code>aria-label="Close menu"</code> describes a
+        context. For instance, <code>aria-label=&quot;Close menu&quot;</code> describes a
         button’s function for assistive technologies.
       </p>
     ),
     paragraph3: (
       <p>
         ARIA complements semantic HTML but doesn’t replace it. A{" "}
-        <code>&lt;nav role="navigation"&gt;</code> reinforces the navigation
-        landmark, while <code>aria-live="polite"</code> ensures dynamic updates
+        <code>&lt;nav role=&quot;navigation&quot;&gt;</code> reinforces the navigation
+        landmark, while <code>aria-live=&quot;polite&quot;</code> ensures dynamic updates
         (e.g., new chat messages) are announced by screen readers. Testing with
         tools like VoiceOver is critical.
       </p>
@@ -669,7 +669,7 @@ export const frontendLessons = {
       <p>
         <strong>Practical Example</strong>: On <strong>myapp.com</strong>, a
         modal dialog uses{" "}
-        <code>role="dialog" aria-labelledby="modal-title"</code> to indicate its
+        <code>role=&quot;dialog&quot; aria-labelledby=&quot;modal-title&quot;</code> to indicate its
         purpose and link to its title, ensuring screen readers can navigate it.
         A custom slider might use <code>aria-valuenow</code> to convey its
         current value.
@@ -698,7 +698,7 @@ export const frontendLessons = {
         HTML supports <strong>image and multimedia elements</strong> like{" "}
         <code>&lt;img&gt;</code>, <code>&lt;video&gt;</code>, and{" "}
         <code>&lt;audio&gt;</code> to embed visual and auditory content. For
-        example, <code>&lt;img src="photo.jpg" alt="Sunset"&gt;</code> displays
+        example, <code>&lt;img src=&quot;photo.jpg&quot; alt=&quot;Sunset&quot;&gt;</code> displays
         an image on <strong>example.com</strong>.
       </p>
     ),
@@ -710,7 +710,7 @@ export const frontendLessons = {
         <code>&lt;audio&gt;</code> elements support attributes like{" "}
         <code>controls</code> for playback and <code>poster</code> for video
         thumbnails. For instance,{" "}
-        <code>&lt;video src="clip.mp4" controls&gt;</code> embeds a playable
+        <code>&lt;video src=&quot;clip.mp4&quot; controls&gt;</code> embeds a playable
         video.
       </p>
     ),
@@ -817,10 +817,10 @@ export const frontendLessons = {
       <p>
         Tables use <code>&lt;thead&gt;</code>, <code>&lt;tbody&gt;</code>, and{" "}
         <code>&lt;tfoot&gt;</code> to structure headers, body, and footers.
-        Attributes like <code>scope="col"</code> on <code>&lt;th&gt;</code>{" "}
+        Attributes like <code>scope=&quot;col&quot;</code> on <code>&lt;th&gt;</code>{" "}
         improve accessibility by defining header relationships. For instance, a
         sales report table might use{" "}
-        <code>&lt;th scope="col"&gt;Month&lt;/th&gt;</code>.
+        <code>&lt;th scope=&quot;col&quot;&gt;Month&lt;/th&gt;</code>.
       </p>
     ),
     paragraph3: (
@@ -975,7 +975,7 @@ export const frontendLessons = {
       <p>
         <strong>Selectors</strong> target elements: element selectors (e.g.,{" "}
         <code>p</code>), class selectors (<code>.class</code>), ID selectors (
-        <code>#id</code>), and attribute selectors (<code>[type="text"]</code>).
+        <code>#id</code>), and attribute selectors (<code>[type=&quot;text&quot;]</code>).
         Combinators like <code>&gt;</code> or <code>~</code> refine targeting,
         such as <code>nav &gt; a</code> for direct child links.
       </p>
@@ -1092,7 +1092,7 @@ export const frontendLessons = {
         <code>rgba(0, 0, 255, 0.5)</code>). Background properties like{" "}
         <code>background-position</code> and <code>background-repeat</code>{" "}
         fine-tune image placement. For instance, a hero section might use{" "}
-        <code>background-image: url('hero.jpg');</code>.
+        <code>background-image: url(&apos;hero.jpg&apos;);</code>.
       </p>
     ),
     paragraph4: (
@@ -1153,7 +1153,7 @@ export const frontendLessons = {
         <strong>Practical Example</strong>: A blog on{" "}
         <strong>myblog.com</strong> uses{" "}
         <code>
-          font-family: 'Roboto', sans-serif; font-size: 16px; line-height: 1.6;
+          font-family: &apos;Roboto&apos;, sans-serif; font-size: 16px; line-height: 1.6;
         </code>{" "}
         to ensure clear, readable text across devices.
       </p>
@@ -1261,7 +1261,7 @@ export const frontendLessons = {
       <p>
         <strong>Practical Example</strong>: A portfolio on{" "}
         <strong>myapp.com</strong> uses CSS Grid to create a responsive layout
-        with <code>grid-template-areas: "header header" "sidebar main";</code>,
+        with <code>grid-template-areas: &quot;header header&quot; &quot;sidebar main&quot;;</code>,
         placing a header, sidebar, and main content in a clean structure.
       </p>
     ),
@@ -1448,7 +1448,7 @@ export const frontendLessons = {
         <code>const</code>, or <code>var</code>. Data types include primitives
         (e.g., <code>number</code>, <code>string</code>, <code>boolean</code>)
         and objects (e.g., arrays, functions). For example,{" "}
-        <code>let name = "Alice";</code> stores a string.
+        <code>let name = &quot;Alice&quot;;</code> stores a string.
       </p>
     ),
     paragraph2: (
@@ -1463,10 +1463,10 @@ export const frontendLessons = {
     paragraph3: (
       <p>
         JavaScript is dynamically typed, meaning variables can change types
-        (e.g., <code>let x = 5; x = "text";</code>). Strict equality (
+        (e.g., <code>let x = 5; x = &quot;text&quot;;</code>). Strict equality (
         <code>===</code>) checks value and type, unlike loose equality (
         <code>==</code>). Understanding types prevents errors in operations like{" "}
-        <code>"2" + 2</code> (returns <code>"22"</code>).
+        <code>&quot;2&quot; + 2</code> (returns <code>&quot;22&quot;</code>).
       </p>
     ),
     paragraph4: (
@@ -1600,7 +1600,7 @@ export const frontendLessons = {
       <p>
         JavaScript <strong>arrays</strong> and <strong>objects</strong> store
         complex data. Arrays are ordered lists (e.g.,{" "}
-        <code>let fruits = ["apple", "banana"];</code>), while objects are
+        <code>let fruits = [&quot;apple&quot;, &quot;banana&quot;];</code>), while objects are
         key-value pairs (e.g.,{" "}
         <code>{`let user = { name: "Alice", age: 25 };`}</code>). Both are used on{" "}
         <strong>example.com</strong>.
@@ -1611,7 +1611,7 @@ export const frontendLessons = {
         Arrays support methods like <code>push()</code>, <code>pop()</code>,{" "}
         <code>map()</code>, and <code>filter()</code> for manipulation. Objects
         use dot notation (<code>user.name</code>) or bracket notation (
-        <code>user["name"]</code>) to access properties. For instance,{" "}
+        <code>user[&quot;name&quot;]</code>) to access properties. For instance,{" "}
         <code>{`fruits.map(item => item.toUpperCase())`}</code> transforms array
         items.
       </p>
@@ -1654,7 +1654,7 @@ export const frontendLessons = {
         The <strong>Document Object Model (DOM)</strong> represents a webpage’s
         structure as a tree of objects, manipulable via JavaScript. For example,{" "}
         <strong>example.com</strong> uses{" "}
-        <code>document.querySelector(".btn")</code> to select and modify a
+        <code>document.querySelector(&quot;.btn&quot;)</code> to select and modify a
         button.
       </p>
     ),
@@ -1664,14 +1664,14 @@ export const frontendLessons = {
         <code>querySelectorAll()</code>, and <code>createElement()</code> access
         or create elements. Properties like <code>innerHTML</code> or{" "}
         <code>style</code> update content or appearance. For instance,{" "}
-        <code>element.innerHTML = "New text";</code> changes text content.
+        <code>element.innerHTML = &quot;New text&quot;;</code> changes text content.
       </p>
     ),
     paragraph3: (
       <p>
         Traversal methods like <code>parentNode</code>, <code>children</code>,
         or <code>nextSibling</code> navigate the DOM tree. For example,{" "}
-        <code>element.parentNode.style.display = "none";</code> hides a parent
+        <code>element.parentNode.style.display = &quot;none&quot;;</code> hides a parent
         element, useful for dynamic UI updates on <strong>myapp.com</strong>.
       </p>
     ),
@@ -1679,8 +1679,8 @@ export const frontendLessons = {
       <p>
         <strong>Practical Example</strong>: A todo app on{" "}
         <strong>myapp.com</strong> uses{" "}
-        <code>document.createElement("li")</code> to add tasks and{" "}
-        <code>querySelector(".task")</code> to toggle completion styles,
+        <code>document.createElement(&quot;li&quot;)</code> to add tasks and{" "}
+        <code>querySelector(&quot;.task&quot;)</code> to toggle completion styles,
         updating the DOM dynamically.
       </p>
     ),

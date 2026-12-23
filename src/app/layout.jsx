@@ -28,6 +28,7 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={[display, sans, mono, logo].map((f) => f.variable).join(" ")}
     >
       <body>

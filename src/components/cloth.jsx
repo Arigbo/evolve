@@ -20,7 +20,7 @@ const prints = {
     <><path d="M0 40 20 0l20 40M10 40l10-20 10 20" /><circle cx="20" cy="33" r="3" fill="currentColor" stroke="none" /></>
   )],
   clouddevops: ["#23196f", "#8fd3ff", (
-    <path d="M0 20a10 10 0 0 1 20 0 10 10 0 0 1 20 0M0 40a10 10 0 0 1 20 0 10 10 0 0 1 20 0M5 20a5 5 0 0 1 10 0M25 20a5 5 0 0 1 10 0M5 40a5 5 0 0 1 10 0M25 40a5 5 0 0 1 10 0" />
+    <><path d="M0 20a10 10 0 0 1 20 0 10 10 0 0 1 20 0M0 40a10 10 0 0 1 20 0 10 10 0 0 1 20 0M5 20a5 5 0 0 1 10 0M25 20a5 5 0 0 1 10 0M5 40a5 5 0 0 1 10 0M25 40a5 5 0 0 1 10 0" /></>
   )],
   cybersecurity: ["#17151f", "#ff8a5c", (
     <><path d="m20 2 18 18-18 18L2 20z" /><path d="m20 12 8 8-8 8-8-8z" fill="currentColor" stroke="none" /></>

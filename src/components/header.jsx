@@ -13,15 +13,16 @@ const isActive = (href, path) =>
 export default function Header() {
   const path = usePathname();
   const { openLearning } = useUI();
-  const [menu, setMenu] = useState(false);
+  // Remember the page the menu was opened on, so moving to another page closes it.
+  const [openOn, setOpenOn] = useState(null);
+  const menu = openOn === path;
   const toggle = useRef(null);
 
-  useEffect(() => setMenu(false), [path]);
   useEffect(() => {
     if (!menu) return;
     const onKey = (e) => {
       if (e.key !== "Escape") return;
-      setMenu(false);
+      setOpenOn(null);
       toggle.current?.focus();
     };
     window.addEventListener("keydown", onKey);
@@ -38,7 +39,7 @@ export default function Header() {
               key={href}
               href={href}
               aria-current={isActive(href, path) ? "page" : undefined}
-              onClick={() => setMenu(false)}
+              onClick={() => setOpenOn(null)}
             >
               {name}
             </Link>
@@ -48,7 +49,7 @@ export default function Header() {
           type="button"
           className="btn quiet learning"
           onClick={() => {
-            setMenu(false);
+            setOpenOn(null);
             openLearning();
           }}
         >
@@ -61,7 +62,7 @@ export default function Header() {
           aria-label="Menu"
           aria-expanded={menu}
           aria-controls="site-nav"
-          onClick={() => setMenu(!menu)}
+          onClick={() => setOpenOn(menu ? null : path)}
         >
           {menu ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
         </button>
