@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Evolve
 
-## Getting Started
-
-First, run the development server:
+Website for Evolve, a hands-on tech training school. Built with Next.js (App Router) and Sass.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Settings
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+All are optional and go in `.env.local`:
 
-## Learn More
+| Variable | What it does |
+| --- | --- |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Address that contact, enrolment and mentor requests are written to. Defaults to `mentors@evolve.com`. |
+| `GEMINI_API_KEY` | Turns on the course assistant. The key stays on the server. |
+| `GEMINI_MODEL` | Model the assistant uses. Defaults to `gemini-2.5-flash`. |
 
-To learn more about Next.js, take a look at the following resources:
+## Where things are
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `src/data/courses.jsx`: course descriptions, modules and topics
+- `src/data/frontend-lessons.jsx`: full lesson notes for the frontend course
+- `src/data/people.js`: team, testimonials and photo captions
+- `src/lib/catalog.js`: course order and card text
+- `src/app/styles/_tokens.scss`: colours for light and dark mode
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+A topic becomes a readable lesson when it has an `id` and `content` in `courses.jsx`.
+Lesson diagrams show up once the file named in `frontend-lessons.jsx` is added to `public/`.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Lesson progress is saved in the visitor's browser; there are no accounts.

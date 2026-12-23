@@ -1,45 +1,45 @@
-"use client";
-import { useState } from "react";
+import { Funnel_Display, Funnel_Sans, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import Header from "@/components/header";
-import "./styles/custom.scss";
 import Footer from "@/components/footer";
-import { Contact } from "@/components/contactModal";
-import { Context } from "@/components/content";
-import UserModal from "@/components/userProfileModal";
+import Providers from "@/components/providers";
+import { catalog, getLessons } from "@/lib/catalog";
+import "./styles/main.scss";
+
+const display = Funnel_Display({ subsets: ["latin"], variable: "--font-display" });
+const sans = Funnel_Sans({ subsets: ["latin"], variable: "--font-sans" });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", preload: false });
+const logo = localFont({ src: "./fonts/asimovian.woff2", variable: "--font-logo" });
+
+export const metadata = {
+  title: { default: "Evolve: hands-on tech training", template: "%s | Evolve" },
+  description:
+    "Hands-on, project-based training in web development, design, data, cloud, mobile and cybersecurity.",
+};
+
+export const viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#131120" },
+  ],
+};
+
 export default function RootLayout({ children }) {
-  // State to manage the visibility of the contact modal
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [userModal, setUserModal] = useState();
+  const lessons = getLessons("frontend").map(({ href, title }) => ({ href, title }));
   return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Asimovian&family=Chivo:ital,wght@0,100..900;1,100..900&family=Funnel+Display:wght@300..800&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Rock+3D&family=Source+Code+Pro:ital,wght@0,200..900;1,200..900&display=swap"
-          rel="stylesheet"
-        />
-        <link
-          rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
-        />
-      </head>
+    <html
+      lang="en"
+      className={[display, sans, mono, logo].map((f) => f.variable).join(" ")}
+    >
       <body>
-        <Context
-          value={{
-            isModalOpen,
-            setIsModalOpen,
-          }}
-        >
-          <Contact
-            isModalOpen={isModalOpen}
-            setIsModalOpen={setIsModalOpen}
-          ></Contact>
-          <Header setUserModal={setUserModal}></Header>
-          {userModal && <UserModal setUserModal={setUserModal} />}
+        <a href="#main" className="skip">
+          Skip to content
+        </a>
+        <Providers courses={catalog.map((c) => c.title)} lessons={lessons}>
+          <Header />
           {children}
-          <Footer></Footer>
-        </Context>
+          <Footer />
+        </Providers>
       </body>
     </html>
   );
