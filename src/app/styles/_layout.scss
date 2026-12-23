@@ -34,16 +34,17 @@
       &[aria-current] { color: var(--brand); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 8px; }
     }
   }
+  .learning { white-space: nowrap; flex: none; }
   .menu-toggle { display: none; }
 
   @media (max-width: 760px) {
-    .learning { margin-left: auto; }
+    .learning { margin-left: auto; padding-inline: 12px; }
     .menu-toggle { display: grid; margin-right: -10px; }
     nav {
       display: none;
       position: absolute;
       inset: 100% 0 auto;
-      margin: 0;
+      margin-inline: 0;
       padding: 12px max(20px, 4vw) 20px;
       flex-direction: column;
       background: var(--bg);

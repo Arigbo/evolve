@@ -41,6 +41,7 @@ export default function Assistant({ lesson }) {
     setInput("");
     setProblem(null);
     setBusy(true);
+    field.current?.focus(); // the send button is about to be disabled
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
