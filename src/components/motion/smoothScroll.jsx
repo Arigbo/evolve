@@ -23,7 +23,9 @@ export default function SmoothScroll() {
         anchors: true,
         autoToggle: true, // pauses while a dialog locks the page
         stopInertiaOnNavigate: true,
-        prevent: (node) => node.matches?.(ownScroll),
+        // A list short enough to fit has nothing to scroll, so the page takes the wheel.
+        prevent: (node) =>
+          node.matches?.(ownScroll) && (node.localName === "dialog" || node.scrollHeight > node.clientHeight),
       });
       const tick = (time) => lenis.raf(time * 1000);
       lenis.on("scroll", ScrollTrigger.update);
