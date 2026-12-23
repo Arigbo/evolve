@@ -343,7 +343,7 @@ export const courseData = {
       },
       "AI & Modern Threats": {
         details:
-          "The attacks and defences that have changed most in recent years: AI systems, passkeys, zero trust, the software supply chain and deepfake fraud.",
+          "The attacks and defences that have changed most in recent years: zero trust, AI systems, the software supply chain and deepfake fraud.",
         outcome:
           "Review a modern system, including its AI, and name the controls it needs first.",
         project:
