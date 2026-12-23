@@ -39,7 +39,7 @@ export default function Quiz({ lesson, questions, next }) {
       <h2 id="quiz-title">Test yourself</h2>
       <p className="meta">
         {total} questions. Get {Math.ceil((total * 2) / 3)} right to complete the lesson.
-        {best !== undefined && ` Your best score is ${best} of ${total}.`}
+        {best > 0 && ` Your best score is ${best} of ${total}.`}
       </p>
       <form ref={form} onSubmit={onSubmit} noValidate>
         {questions.map((q, i) => {

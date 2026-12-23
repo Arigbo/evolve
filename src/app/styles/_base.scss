@@ -39,6 +39,7 @@ a { color: var(--brand); text-underline-offset: 0.2em; }
 img { max-width: 100%; }
 code { font: 0.88em var(--font-mono), monospace; overflow-wrap: anywhere; }
 pre { font: 14px/1.55 var(--font-mono), monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+code, pre { font-variant-ligatures: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button, summary { cursor: pointer; }
 [hidden] { display: none !important; }
