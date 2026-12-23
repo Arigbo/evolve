@@ -45,7 +45,8 @@ export default async function LessonPage({ params }) {
           <Link href={card.href}>{card.title}</Link>
           <Link href={`${card.href}#${current.moduleId}`}>{current.module}</Link>
         </nav>
-        <h1>{current.title}</h1>
+        {/* A long title may wrap after a slash on narrow screens. */}
+        <h1>{current.title.split("/").flatMap((part, i) => (i ? ["/", <wbr key={i} />, part] : [part]))}</h1>
         <div className="prose lesson-text">
           {notes && (
             <>
