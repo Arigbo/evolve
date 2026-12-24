@@ -14,6 +14,30 @@ Data engineers use SQL and Python every day, plus tools for scheduling, storage 
 
 The work has grown with AI. A chatbot that reads out-of-date stock levels is worse than none, so companies need reliable pipelines first.
 
+## Walking through the pharmacy question
+
+The owner's question sounds simple: which medicines ran out, and what did it cost? Look at what has to be true before anyone can answer it.
+
+* Every till must have sent its sales, including the shop whose internet was down on Tuesday.
+* "Paracetamol 500mg", "PCM 500" and "Para 500 tab" must be recognised as one product.
+* "Ran out" needs a definition. Zero in stock at closing time? For how many hours?
+* The cost is a guess at sales that never happened, based on a normal day.
+
+Only the first two are technical. The other two need a conversation with the owner. Data engineers who ask these questions early build things that get used.
+
+## Who does what
+
+* The **data engineer** makes the data arrive, clean and on time.
+* The **data analyst** answers questions with it and explains the result.
+* The **data scientist** builds predictions from it.
+* The **analytics engineer** sits between the first two and models the clean tables.
+
+In a small company, one person may be all four.
+
+## Try it
+
+Choose a business you know and write one question its owner would love to answer every Monday. List where each piece of data lives now, who types it, two ways it could be wrong and one word that needs a definition. Then draw the path from the sources to the answer using extract, load, transform and serve.
+
 ? What is a data pipeline?
 + The path that moves and prepares data for use
 - A network cable
@@ -43,6 +67,26 @@ The key difference is layout. A transactional database stores data by **row**, s
 Do not run heavy reports on the database behind your app. One big query can slow every customer down. Copy the data out and query the copy.
 
 You may not need any of the big names yet. For a few gigabytes, DuckDB on one laptop is quick, free and enough.
+
+## Why columns are quicker for reports
+
+Imagine a table of 10 million orders with 40 columns. You want the total of `amount`.
+
+Stored by row, the database reads past every name, address and note in order to reach each amount. Stored by column, all the amounts sit together. It reads one fortieth of the table, and similar values next to each other also compress well. The same question can take minutes in one and under a second in the other.
+
+Now change one customer's address. By row, that is one place. By column, it means rewriting part of a file. Neither design is better; they are built for opposite jobs.
+
+## Choosing for a real company
+
+* A shop with one branch and a small app: PostgreSQL alone is enough.
+* Ten branches with weekly reports: PostgreSQL for the app, plus a nightly copy in DuckDB or a small warehouse.
+* A national chain with images, logs and several teams: files in a lake with an open table format, read by more than one engine.
+
+Start with the simplest one that answers today's questions. Moving up later is ordinary work. Running a big platform that nobody needs is a cost every single month.
+
+## Try it
+
+Make a table with three columns: job, read or write, and storage. Fill it in for: taking an order, showing a customer their last five orders, total sales by city for three years, keeping scanned receipts, and finding which products are bought together. Choose a type of storage for each and explain one of your choices in two sentences.
 
 ? Which suits "total sales by city for three years"?
 + A data warehouse
@@ -83,6 +127,44 @@ A good habit: keep the raw file exactly as it arrived, then write a Parquet copy
 
 Avoid thousands of tiny files. Opening each one costs time, so aim for files of roughly 100 MB to 1 GB.
 
+## Measuring the difference yourself
+
+This makes a million rows and saves them both ways:
+
+```python
+import duckdb, os
+
+duckdb.sql("""
+    COPY (
+        SELECT range AS id,
+               ['Lagos','Kano','Aba'][1 + range % 3] AS city,
+               (range * 37) % 5000 AS amount
+        FROM range(1000000)
+    ) TO 'big.csv' (HEADER)
+""")
+duckdb.sql("COPY (FROM 'big.csv') TO 'big.parquet' (FORMAT parquet)")
+
+for name in ("big.csv", "big.parquet"):
+    print(name, round(os.path.getsize(name) / 1e6, 1), "MB")
+```
+
+The Parquet file is about a third of the size. It also remembers that `amount` is a whole number, so the next program does not have to guess.
+
+## The leading zero, and other CSV accidents
+
+A phone number such as `08031234567` read as a number becomes `8031234567`, and the zero is gone for good. Dates such as `03/04/2026` can be read as March or April. An empty field may mean zero, unknown or "not asked". When you read a CSV, state the types yourself instead of trusting the guess:
+
+```python
+duckdb.sql("""
+    SELECT * FROM read_csv('customers.csv',
+        types = {'phone': 'VARCHAR', 'joined': 'DATE'})
+""")
+```
+
+## Try it
+
+Make a small CSV by hand with a phone number, a name that contains a comma and a missing price. Read it with no options and look at the types. Fix the reading step until every value is right. Then save it as Parquet, read it back and confirm that the zero and the comma are still there.
+
 ? Which format keeps column types and compresses well?
 + Parquet
 - CSV
@@ -98,6 +180,83 @@ Avoid thousands of tiny files. Opening each one costs time, so aim for files of 
 - It is prettier
 - The law requires CSV
 ! Never overwrite your only copy.
+
+# Fast Local Analysis with DuckDB
+**DuckDB** is an analytical database that runs inside your program. There is no server to install. It reads CSV, JSON and Parquet files directly and handles data larger than your laptop's memory.
+
+```bash
+pip install duckdb
+```
+
+```python
+import duckdb
+
+con = duckdb.connect("shop.duckdb")
+con.sql("""
+    CREATE OR REPLACE TABLE sales AS
+    SELECT * FROM read_csv('raw/sales_*.csv', filename = true)
+""")
+con.sql("""
+    SELECT city, count(*) AS orders, round(avg(amount)) AS average
+    FROM sales GROUP BY city ORDER BY orders DESC
+""").show()
+```
+
+`sales_*.csv` reads every matching file as one table, and `filename = true` adds a column showing where each row came from.
+
+`.df()` turns a result into a pandas table, and DuckDB can query a pandas table by its variable name.
+
+Use it to explore files, to build small pipelines and to test SQL without paying for a warehouse. It is not made for many people writing at once, so it does not replace PostgreSQL behind an app.
+
+## Getting to know a new file in five queries
+
+Before you build anything, look:
+
+```sql
+DESCRIBE SELECT * FROM 'sales.csv';          -- columns and types
+SUMMARIZE SELECT * FROM 'sales.csv';         -- min, max, nulls, average
+SELECT count(*), count(DISTINCT id) FROM 'sales.csv';
+SELECT city, count(*) FROM 'sales.csv' GROUP BY 1 ORDER BY 2 DESC;
+SELECT * FROM 'sales.csv' ORDER BY amount DESC LIMIT 5;
+```
+
+Each one can surprise you. The third shows whether ids repeat. The fourth often shows "Lagos", "lagos" and "Lagos " as three cities. The last shows the ₦9,999,999 that somebody typed to test the till.
+
+## Cleaning as you load
+
+```sql
+CREATE OR REPLACE TABLE clean_sales AS
+SELECT DISTINCT
+       id,
+       trim(upper(city)) AS city,
+       CAST(amount AS DECIMAL(12, 2)) AS amount
+FROM read_csv('sales.csv')
+WHERE amount > 0;
+```
+
+Write down how many rows you started with and how many are left. If 3 percent disappeared, find out why before you tell anyone the total.
+
+Keep the SQL in a file rather than typing it into a window. Next month, when a new file arrives, you will run it again.
+
+## Try it
+
+Download an open dataset or export your own bank or sales records. Run the five queries and write down three surprises. Build a clean table, and compare the row counts and the totals before and after. Save the whole thing as one `.sql` file that a colleague could run from start to finish.
+
+? What does DuckDB need to run?
++ Nothing beyond the library
+- A dedicated server
+- A cloud account
+! It runs inside your Python program.
+? What does `read_csv('raw/sales_*.csv')` do?
++ Reads all matching files as one table
+- Reads only the first file
+- Deletes old files
+! The star matches any text in the name.
+? When is DuckDB the wrong choice?
++ As the database for an app with many writers
+- For exploring a folder of CSV files
+- For testing SQL
+! Use a transactional database such as PostgreSQL there.
 
 # SQL Joins and Window Functions
 Two SQL skills cover most data work: joining tables and **window functions**.
@@ -132,6 +291,36 @@ SELECT * FROM (
 ```
 
 Check the row count before and after a join. If 1,000 orders become 1,340, one side had duplicates and your totals are now wrong.
+
+## How a join doubles your money
+
+```sql
+-- orders: 1 row, id 7, amount 5000
+-- payments: 2 rows for order 7 (a deposit and a balance)
+SELECT sum(o.amount)
+FROM orders o JOIN payments p ON p.order_id = o.id;   -- 10000
+```
+
+The order matched two payments, so it appears twice, and the total is wrong. The query runs without any complaint. To fix it, reduce the payments to one row per order **before** joining:
+
+```sql
+SELECT sum(o.amount), sum(p.paid)
+FROM orders o
+LEFT JOIN (
+  SELECT order_id, sum(amount) AS paid
+  FROM payments GROUP BY order_id
+) p ON p.order_id = o.id;
+```
+
+## Reading a window function aloud
+
+Say `sum(amount) OVER (PARTITION BY shop ORDER BY day)` as: "for each shop, going day by day, add up the amounts so far". If you cannot say it in a sentence, you are not ready to trust it.
+
+`rank`, `lag`, `lead`, `row_number` and moving averages all follow the same pattern. For a seven-row average, add a frame: `avg(amount) OVER (PARTITION BY shop ORDER BY day ROWS 6 PRECEDING)`.
+
+## Try it
+
+Create two small tables, `orders` and `payments`, where one order has two payments and one has none. Produce the wrong total on purpose, then the right one. Next, list the orders that have not been fully paid. Finally, use a window function to show each customer's orders numbered from first to last, with the days since the previous one.
 
 ? Which join helps to find products with no sales?
 + `LEFT JOIN` with a check for `NULL`
@@ -169,6 +358,39 @@ Descriptions change. If a shop moves from Ibadan to Lagos, were last year's sale
 
 Use names people already use. If the business says "outlet", do not call it "location_entity".
 
+## Building a star for the pharmacies
+
+Start with the questions, not the tables. Managers ask about sales by month, city, product type and shop. So:
+
+```sql
+CREATE TABLE dim_shop (
+  shop_key   INTEGER PRIMARY KEY,
+  shop_id    TEXT,
+  name       TEXT,
+  city       TEXT,
+  valid_from DATE,
+  valid_to   DATE          -- NULL means current
+);
+
+CREATE TABLE fact_sales (
+  date_id     INTEGER,
+  shop_key    INTEGER REFERENCES dim_shop,
+  product_key INTEGER,
+  quantity    INTEGER,
+  amount      DECIMAL(12, 2)
+);                          -- one row per product per receipt
+```
+
+When shop S14 moves from Ibadan to Lagos on 1 June, you close the old row and add a new one with a new `shop_key`. May's sales point to the old key and June's to the new one. Nothing in the history changes.
+
+## Can this number be added up?
+
+Quantity and amount can be added across days, shops and products. Stock levels cannot: 50 boxes on Monday and 50 on Tuesday are not 100 boxes. Averages and percentages cannot be added either, so store the parts (sales and visitors) and calculate the rate at the end.
+
+## Try it
+
+Choose a school, clinic or shop. Write five questions its managers ask. Decide the grain of one fact table in a single sentence, then list its numbers and its dimensions. Mark each number "can be added" or "cannot". Now check each question: can your star answer it without another table?
+
 ? What goes in a fact table?
 + Events with numbers, such as items sold
 - Descriptions of each shop
@@ -184,49 +406,6 @@ Use names people already use. If the business says "outlet", do not call it "loc
 - To use more storage
 - Databases cannot update
 ! This is called a type 2 dimension.
-
-# Fast Local Analysis with DuckDB
-**DuckDB** is an analytical database that runs inside your program. There is no server to install. It reads CSV, JSON and Parquet files directly and handles data larger than your laptop's memory.
-
-```bash
-pip install duckdb
-```
-
-```python
-import duckdb
-
-con = duckdb.connect("shop.duckdb")
-con.sql("""
-    CREATE OR REPLACE TABLE sales AS
-    SELECT * FROM read_csv('raw/sales_*.csv', filename = true)
-""")
-con.sql("""
-    SELECT city, count(*) AS orders, round(avg(amount)) AS average
-    FROM sales GROUP BY city ORDER BY orders DESC
-""").show()
-```
-
-`sales_*.csv` reads every matching file as one table, and `filename = true` adds a column showing where each row came from.
-
-`.df()` turns a result into a pandas table, and DuckDB can query a pandas table by its variable name.
-
-Use it to explore files, to build small pipelines and to test SQL without paying for a warehouse. It is not made for many people writing at once, so it does not replace PostgreSQL behind an app.
-
-? What does DuckDB need to run?
-+ Nothing beyond the library
-- A dedicated server
-- A cloud account
-! It runs inside your Python program.
-? What does `read_csv('raw/sales_*.csv')` do?
-+ Reads all matching files as one table
-- Reads only the first file
-- Deletes old files
-! The star matches any text in the name.
-? When is DuckDB the wrong choice?
-+ As the database for an app with many writers
-- For exploring a folder of CSV files
-- For testing SQL
-! Use a transactional database such as PostgreSQL there.
 
 # Extracting Data from APIs
 Much useful data sits behind an API, handed out one page at a time.
@@ -261,6 +440,42 @@ That last idea is **incremental loading**. Reading everything every night works 
 Save the raw replies before you change anything. If your code has a bug, you can fix it without calling the API again.
 
 Go back a little further than the last run, for example one hour. Records sometimes arrive late.
+
+## Remembering where you stopped
+
+Incremental loading needs a **bookmark**: the time of the newest record you saved. Keep it somewhere safe, and move it only after the data is safely stored.
+
+```python
+from datetime import datetime, timedelta
+import json, pathlib
+
+STATE = pathlib.Path("state.json")
+
+def load_bookmark():
+    if STATE.exists():
+        return datetime.fromisoformat(json.loads(STATE.read_text())["since"])
+    return datetime(2026, 1, 1)
+
+def run(fetch, save):
+    since = load_bookmark()
+    rows = list(fetch((since - timedelta(hours=1)).isoformat()))
+    if not rows:
+        return 0
+    save(rows)                                  # first the data
+    newest = max(r["updated_at"] for r in rows)
+    STATE.write_text(json.dumps({"since": newest}))   # then the bookmark
+    return len(rows)
+```
+
+If you moved the bookmark first and the save then failed, those records would be skipped forever, and nothing would tell you. In this order, the worst that can happen is that you fetch some rows twice, and the next lesson makes that harmless.
+
+## Being a polite guest
+
+Read the API's documentation for its limits. Identify your program, ask only for the fields you need, and run at quiet times. Store the key in an environment variable, never in the code or the saved replies.
+
+## Try it
+
+Choose a free public API with pages. Write a function that collects every page and saves each raw reply in a dated folder. Run it twice. Then add a bookmark and prove that the second run fetches much less. What does your program do when the network drops on page 3?
 
 ? What is incremental loading?
 + Fetching only what changed since last time
@@ -306,6 +521,43 @@ SET status = excluded.status, updated_at = excluded.updated_at;
 The `BEGIN` and `COMMIT` make it all or nothing, so nobody sees an empty day in between.
 
 Pass the date in as a setting. Never use "today" inside the code. Then you can rerun any past day, called a **backfill**, with the same code.
+
+## Proving it with a test
+
+Do not hope that a pipeline is idempotent. Check it:
+
+```python
+import duckdb
+con = duckdb.connect()
+con.sql("CREATE TABLE raw_sales (day DATE, shop TEXT, amount INT)")
+con.sql("INSERT INTO raw_sales VALUES ('2026-05-12','A',500),('2026-05-12','A',300)")
+con.sql("CREATE TABLE daily_sales (day DATE, shop TEXT, total INT)")
+
+def load(day):
+    con.execute("BEGIN")
+    con.execute("DELETE FROM daily_sales WHERE day = ?", [day])
+    con.execute("""INSERT INTO daily_sales
+        SELECT day, shop, sum(amount) FROM raw_sales
+        WHERE day = ? GROUP BY day, shop""", [day])
+    con.execute("COMMIT")
+
+load("2026-05-12")
+first = con.sql("FROM daily_sales").fetchall()
+load("2026-05-12")
+assert con.sql("FROM daily_sales").fetchall() == first
+```
+
+Take out the `DELETE` line and the check fails at once. A test like this takes five minutes to write and saves a very embarrassing Monday.
+
+## Things that are easy to forget
+
+* **Emails and payments** cannot be deleted and sent again. Record what was sent, and look before sending.
+* **Files** should be written under a temporary name and renamed when complete, so that nobody reads half a file.
+* **Two runs at once** can still collide. Allow only one run per day at a time.
+
+## Try it
+
+Write a pipeline of three steps for one day of data. Run it twice and compare the results. Then stop it in the middle, by raising an error after step 2, and run it again. Is the final table right? Finally, use a loop to backfill seven past days without changing the code.
 
 ? What does idempotent mean here?
 + Running twice gives the same result as once
@@ -358,6 +610,36 @@ A common layout has three layers: **staging** (rename and fix types, one per sou
 
 The gain is not the SQL. It is that your logic is in Git, reviewed, tested and written once, instead of copied into six dashboards.
 
+## The three layers in one small example
+
+A **staging** model tidies one source and does nothing else:
+
+```sql
+-- models/staging/stg_sales.sql
+select
+    id as sale_id,
+    trim(shop) as shop_id,
+    cast(sold_at as timestamp) as sold_at,
+    cast(amount as decimal(12, 2)) as amount
+from {{ source('till', 'raw_sales') }}
+where amount is not null
+```
+
+An **intermediate** model joins it with returns. A **mart** adds it up by day for managers. When the till company renames `sold_at`, you change one line in one staging file and everything after it still works. If ten dashboards read the raw table directly, you would be repairing ten dashboards.
+
+## Useful commands
+
+* `dbt run --select daily_sales` builds only that model.
+* `dbt run --select +daily_sales` builds it and everything it depends on.
+* `dbt test` runs the checks only.
+* `dbt docs generate` creates pages with descriptions and the map of dependencies.
+
+Write a description for each mart column. "sales: amount in naira, after returns, including VAT" will answer the same question fifty times for you.
+
+## Try it
+
+Install dbt with the DuckDB adapter (`pip install dbt-duckdb`) and start a project. Load a small CSV as a seed, write one staging model and one mart, and add two tests. Put a duplicate or an empty value into the CSV and run `dbt build`. Read the failure carefully: could a colleague understand it and find the bad row?
+
 ? What is a dbt model?
 + A `SELECT` statement in a file that becomes a table or view
 - A person in an advert
@@ -396,6 +678,33 @@ Decide what each failure does. A wrong total should stop the pipeline. A few mis
 A **data contract** is an agreement with the team that produces the data: these columns, these types, this fresh, and tell us before you change it. Many breakages come from someone renaming a column without knowing that anyone used it.
 
 When a report is wrong, say so quickly. People forgive a late report. They stop using one they cannot trust.
+
+## A check that knows what normal looks like
+
+A fixed limit such as "more than 1,000 rows" goes out of date. Compare with recent days instead:
+
+```sql
+WITH counts AS (
+  SELECT day, count(*) AS n FROM sales GROUP BY day
+), recent AS (
+  SELECT avg(n) AS usual FROM counts
+  WHERE day BETWEEN DATE '2026-05-05' AND DATE '2026-05-11'
+)
+SELECT c.day, c.n, r.usual
+FROM counts c, recent r
+WHERE c.day = DATE '2026-05-12'
+  AND c.n < 0.5 * r.usual;      -- returns a row only if something is wrong
+```
+
+It stays silent on a normal day and complains when half the shops are missing. On a public holiday it will complain as well, and that is fine: a person looks, nods and moves on. If it complains every Sunday, compare Sundays with Sundays.
+
+## Telling people about a problem
+
+A good message says what is wrong, who is affected and what to do: "Tuesday's sales are missing 6 of 40 shops because the Aba connection failed. Totals for the South East are too low. Do not use them. Fixed by 2 p.m." Compare that with "Pipeline error 0x3".
+
+## Try it
+
+Take a table you have and write five checks, one from each kind in the list above. Break the data in five ways to prove that each check catches its problem. Then decide for each one: should it stop the pipeline or only warn? Write the message that a manager would receive for the most serious one.
 
 ? The job succeeded but only 3 of 40 shops appear. Which check catches it?
 + A volume check
@@ -445,6 +754,26 @@ Pass small things between tasks, such as a file path, not the data itself.
 
 You do not always need it. One script a day can run with cron or a scheduled GitHub Action. Move to an orchestrator when steps depend on each other.
 
+## What the scheduler does for you at 5 a.m.
+
+At 05:00 the extract task starts, and the API is down. Airflow marks the task as failed, waits, and tries again up to three times. At 05:10 the API is back. Extract succeeds, and only then does load begin. You wake up to a finished table and a small note that one task needed a second try.
+
+With a plain script in cron, the script would have crashed at 05:00, and someone would have noticed at the 9 a.m. meeting.
+
+## Habits that keep a DAG healthy
+
+* Make each task do one thing, so that a retry repeats only that.
+* Do not do heavy work at the top level of the file, because Airflow reads it again and again.
+* Set a time limit on every task. A task that hangs is worse than one that fails.
+* Send an alert to a place that somebody reads, naming the DAG, the task and the date.
+* Test the functions on their own, without Airflow. They are just Python.
+
+`catchup=False` stops Airflow from running every missed day since the start date. When you do want past days, start a **backfill** for the exact dates.
+
+## Try it
+
+Take the pipeline you built in the earlier lessons and draw it as a DAG with at least four tasks, including a quality check. Mark which can run at the same time. Decide how many retries each needs, its time limit and who is told when it fails. Then answer honestly: would cron be enough for this one?
+
 ? What does an orchestrator do?
 + Runs steps in order, retries them and reports failures
 - Stores the data
@@ -482,6 +811,40 @@ A consumer may receive an event twice after a restart. Make handling it twice ha
 
 Streaming costs more to build and run. Ask what someone will do with fresher data. If the answer is "look at it tomorrow morning", use batch.
 
+## Reading the events back
+
+```python
+from confluent_kafka import Consumer
+import json
+
+consumer = Consumer({
+    "bootstrap.servers": "localhost:9092",
+    "group.id": "delivery-map",
+    "auto.offset.reset": "earliest",
+    "enable.auto.commit": False,
+})
+consumer.subscribe(["orders"])
+
+while True:
+    msg = consumer.poll(1.0)
+    if msg is None:
+        continue
+    if msg.error():
+        raise SystemExit(msg.error())
+    update_map(json.loads(msg.value()))
+    consumer.commit(msg)          # only after the work is done
+```
+
+`group.id` names the reader. Kafka remembers how far each group has read, so the map and the fraud check each move at their own speed. Committing **after** the work means that a crash leads to a repeat. Committing before would lead to a loss. Repeats are easier to handle.
+
+## Lag, the number to watch
+
+**Lag** is how many events are waiting to be read. A lag of 200 that falls to 0 is normal after a busy moment. A lag that rises all day means that your consumer is too slow. Add consumers to the group, up to the number of partitions, or make the work lighter.
+
+## Try it
+
+Run Kafka in Docker using the quick start on its website. Write a producer that sends 20 orders for five customers, using the customer as the key. Read them with two consumers in the same group and note which one receives which customer. Stop one, send more, and watch the other take over. Then start a reader in a new group: what does it see?
+
 ? When does streaming make sense?
 + When something must react within seconds
 - For a monthly report
@@ -497,44 +860,6 @@ Streaming costs more to build and run. Ask what someone will do with fresher dat
 - Turn Kafka off
 - Hope it is rare
 ! Use the event's id to detect repeats.
-
-# Open Table Formats: Apache Iceberg
-A folder of Parquet files is cheap, but it is not a table. What if two jobs write at once? What if you need to change one row? What did it look like yesterday?
-
-**Apache Iceberg** adds a layer of metadata that answers these. The data stays as Parquet in your own storage, and Iceberg tracks which files make up the table at each moment.
-
-You get:
-
-* **Safe writes**: readers see the old version or the new one, never half
-* **Changes to columns** without rewriting every file
-* **Time travel**: query the table as it was
-
-```sql
-SELECT count(*) FROM shop.sales
-FOR TIMESTAMP AS OF TIMESTAMP '2026-05-01 00:00:00';
-```
-
-The exact words for time travel differ by engine.
-
-The bigger point is choice. Spark, Trino, Snowflake, BigQuery, DuckDB and others can read Iceberg tables, so you can change engine without moving the data. **Delta Lake** is the other main format and does a similar job.
-
-Tables need care: small files should be merged and old snapshots removed on a schedule.
-
-? What does Iceberg add to Parquet files?
-+ A record of which files make up the table over time
-- Colour
-- A new programming language
-! That record makes safe writes and history possible.
-? What is time travel?
-+ Querying a table as it was at an earlier moment
-- Running a job tomorrow
-- Changing the server's clock
-! Older snapshots are kept until you remove them.
-? Why do teams like open table formats?
-+ Different engines can use the same data
-- They need no storage
-- They replace SQL
-! You are not tied to one vendor.
 
 # Big Data with Spark
 When data is too big for one machine, **Apache Spark** splits it across many. Your code looks like working with one table.
@@ -559,6 +884,38 @@ The slow part is the **shuffle**, when rows with the same key must move to the s
 
 First ask whether you need it. One good machine with DuckDB or Polars handles far more than people expect.
 
+## Reading what Spark plans to do
+
+Before you run an expensive job, ask for the plan:
+
+```python
+result = sales.filter("status = 'paid'").groupBy("city").sum("amount")
+result.explain()
+```
+
+Read it from the bottom to the top. Near the bottom, `PushedFilters` shows that Spark will skip unpaid rows while reading. The word `Exchange` marks a shuffle. Two exchanges where you expected one mean that something can probably be improved.
+
+## Helping a small table travel
+
+Joining 500 million sales to 40 shops does not need a shuffle. Send the 40 rows to every machine:
+
+```python
+from pyspark.sql.functions import broadcast
+joined = sales.join(broadcast(shops), "shop_id")
+```
+
+Spark often does this by itself for small tables, but saying it makes the intention clear.
+
+## Avoiding the usual accidents
+
+* `collect()` brings all the data to one machine and can crash it. Use `show()` or `limit()`.
+* A Python function applied to each row is slow. Look for a built-in function first.
+* If you use a result several times, `cache()` it, and release it afterwards.
+
+## Try it
+
+Install PySpark on your own computer and create a file with a few hundred thousand rows, most of them in one city. Group it, look at the plan and find the exchange. Join a small table with and without `broadcast` and compare the plans. Then do the same job in DuckDB and time both. At what size do you think Spark would start to win?
+
 ? When does Spark start working?
 + When you ask for a result, such as a write
 - When you import it
@@ -574,6 +931,66 @@ First ask whether you need it. One good machine with DuckDB or Polars handles fa
 - A broken screen
 - Too many columns named the same
 ! One machine has most of the rows.
+
+# Open Table Formats: Apache Iceberg
+A folder of Parquet files is cheap, but it is not a table. What if two jobs write at once? What if you need to change one row? What did it look like yesterday?
+
+**Apache Iceberg** adds a layer of metadata that answers these. The data stays as Parquet in your own storage, and Iceberg tracks which files make up the table at each moment.
+
+You get:
+
+* **Safe writes**: readers see the old version or the new one, never half
+* **Changes to columns** without rewriting every file
+* **Time travel**: query the table as it was
+
+```sql
+SELECT count(*) FROM shop.sales
+FOR TIMESTAMP AS OF TIMESTAMP '2026-05-01 00:00:00';
+```
+
+The exact words for time travel differ by engine.
+
+The bigger point is choice. Spark, Trino, Snowflake, BigQuery, DuckDB and others can read Iceberg tables, so you can change engine without moving the data. **Delta Lake** is the other main format and does a similar job.
+
+Tables need care: small files should be merged and old snapshots removed on a schedule.
+
+## What is really in the folder
+
+```
+sales/
+  data/       part-001.parquet  part-002.parquet  part-003.parquet
+  metadata/   v1.metadata.json  v2.metadata.json  snap-1.avro ...
+```
+
+Think of the metadata as a list of contents that is replaced in one move. Snapshot 1 lists files 001 and 002. A job writes 003, prepares a new list and then switches the pointer. A reader who arrived before the switch keeps using snapshot 1. One who arrives after it sees snapshot 2. Nobody ever sees half.
+
+A deleted row is handled in a similar way: a new file or a note is written, and the old file stays until the old snapshots are removed. That is why time travel works, and also why a table never shrinks unless you clean it.
+
+## Correcting a bad load
+
+Yesterday's job loaded the wrong file. Without a table format, you would be hunting for the bad Parquet files by hand. With one, you roll back to the snapshot from before the load, fix the job and run it again. Practise this once on a test table, because the middle of an emergency is a bad time to read the manual.
+
+Remember privacy: a customer deleted today still exists in older snapshots until those are expired.
+
+## Try it
+
+Use DuckDB, PyIceberg or Spark to create a small Iceberg table. Add rows twice, delete one and list the snapshots. Query the table as it was before the delete. Look in the folder and match the files to the snapshots. Then write a cleaning schedule for the table: how many days of history does your business really need?
+
+? What does Iceberg add to Parquet files?
++ A record of which files make up the table over time
+- Colour
+- A new programming language
+! That record makes safe writes and history possible.
+? What is time travel?
++ Querying a table as it was at an earlier moment
+- Running a job tomorrow
+- Changing the server's clock
+! Older snapshots are kept until you remove them.
+? Why do teams like open table formats?
++ Different engines can use the same data
+- They need no storage
+- They replace SQL
+! You are not tied to one vendor.
 
 # Data Governance and Privacy
 Data about people brings duties. Nigeria's **Data Protection Act 2023**, the EU's GDPR and similar laws ask for a clear purpose, limited collection, security and a way for people to see or delete their data.
@@ -595,6 +1012,34 @@ FROM private.customers;
 Remember copies. If a customer asks you to delete their data, it may be in raw files, three tables, a dashboard extract and a backup. A **lineage** map tells you where to look.
 
 A **catalogue** is a searchable list of tables with an owner and a description. Without one, people ask in chat, or build the same table again.
+
+## Hashing is not a disguise
+
+It is tempting to replace a phone number with its hash and call the table anonymous. But there are only so many phone numbers. Someone can hash every one of them in minutes and match the results. Use a **keyed** hash, and keep the key away from the data:
+
+```python
+import hmac, hashlib, os
+
+def pseudonym(value: str) -> str:
+    key = os.environ["PSEUDONYM_KEY"].encode()
+    return hmac.new(key, value.encode(), hashlib.sha256).hexdigest()[:16]
+```
+
+The same number always gives the same code, so you can still count customers. Even so, the law usually still treats this as personal data, because someone with the key can undo it.
+
+Small groups give people away too. "Female doctor, age 61, in a town of 3,000" needs no name.
+
+## When someone asks to be deleted
+
+1. Confirm who they are.
+2. Use the lineage map to list every table and file with their data.
+3. Delete or anonymise in each one, and keep whatever the law requires you to keep, such as invoices.
+4. Check that tonight's pipeline does not bring them back from the raw files. This is the step most teams miss.
+5. Reply within the legal time limit, and record what you did.
+
+## Try it
+
+Take a table of customers, real or invented. Label each column as personal, sensitive or neither. Write a view for analysts that answers three business questions with the least detail possible. Then write the steps to delete one person completely, and find the place where they would come back.
 
 ? A report needs only age groups. What should the table hold?
 + Age groups
@@ -631,6 +1076,45 @@ People forget the last part. If an old price list stays in the index, the assist
 **Carry permissions along.** Save who may read each document with its chunks, so search can filter by it.
 
 **Describe your tables.** If people ask questions in plain language and a model writes the SQL, it needs column descriptions, units and agreed meanings. "Revenue" should be defined once, not guessed. Give such tools a read-only account with a limit on query size.
+
+## Updating only what changed
+
+```python
+import hashlib
+
+def fingerprint(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+def plan(new_chunks, stored):
+    """new_chunks: {id: text}   stored: {id: fingerprint}"""
+    fresh = {i: fingerprint(t) for i, t in new_chunks.items()}
+    embed = [i for i, f in fresh.items() if stored.get(i) != f]
+    remove = [i for i in stored if i not in fresh]
+    return embed, remove
+
+stored = {"a": fingerprint("Rice 1500"), "b": fingerprint("Beans 900")}
+print(plan({"a": "Rice 1600", "c": "Oil 2200"}, stored))
+# (['a', 'c'], ['b'])
+```
+
+The price of rice changed, oil is new, and beans were withdrawn. With 200,000 chunks and 300 changes a day, this is the difference between a small bill and a silly one.
+
+## Teaching a model your tables
+
+A model that writes SQL needs what a new colleague would need:
+
+```
+table  daily_sales, one row per shop per day
+sales  naira, after returns, including VAT
+day    Lagos time
+note   Head office (shop_id HQ) is not a shop. Leave it out.
+```
+
+Collect 20 real questions with the correct SQL and test against them. The last line above is the kind of thing that nobody writes down, and the reason why the first demo is wrong.
+
+## Try it
+
+Take ten short documents and build the plan function into a small pipeline. Change one, delete one and add one, then run it and confirm that exactly three things happened. Next, write a description like the one above for a table you know. Give it to a friend who has never seen the table and ask them to write a query. What did you forget to say?
 
 ? A price list is deleted from the shared folder. What must the pipeline do?
 + Remove its chunks from the search index

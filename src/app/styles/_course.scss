@@ -69,6 +69,7 @@
     list-style: none;
     &::-webkit-details-marker { display: none; }
     h3 { flex: 1; }
+    .step { display: inline-block; min-width: 1.7em; color: var(--brand); font-variant-numeric: tabular-nums; }
     .meta { flex: none; }
     svg { transition: rotate 0.25s; }
     &:hover h3 { color: var(--brand); }
@@ -90,6 +91,7 @@
   li, li a { min-height: 44px; display: flex; align-items: center; }
   li { border-top: 1px solid var(--line); }
   li a { flex: 1; justify-content: space-between; gap: 16px; padding-block: 8px; }
+  .outcome { margin-top: 10px; }
   .project { margin-bottom: 28px; padding: 16px 20px; border-radius: var(--radius); background: var(--tint); strong { display: block; } }
 }
 

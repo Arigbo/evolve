@@ -72,7 +72,7 @@ const reasons = [
   },
   {
     title: "The courses keep up",
-    text: "Alongside the basics, each career course has a module on what teams use now, such as TypeScript, GitOps, passkeys and AI tools.",
+    text: "Alongside the basics, each career course covers what teams use now, such as TypeScript, GitOps, passkeys and AI tools.",
     src: "/photos/team.webp",
   },
   {

@@ -95,7 +95,7 @@ export default function About() {
           <RiseHeading>Keeping up with the industry</RiseHeading>
           <p>
             The basics change slowly, so we teach them first and properly. Tools
-            change quickly, so each career course also has a module on what teams
+            change quickly, so each career course also covers what teams
             use today, and newer fields such as AI engineering and data engineering
             have courses of their own.
           </p>

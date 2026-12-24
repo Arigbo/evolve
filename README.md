@@ -37,7 +37,13 @@ Each lesson in `src/content` starts with the exact topic title from `courses.jsx
 
 ```
 # Input Devices
-Lesson text with **bold**, `code`, "* " lists and fenced code blocks.
+Lesson text with **bold**, `code`, "* " and "1. " lists and fenced code blocks.
+
+## A worked example
+More text.
+
+## Try it
+An exercise. This section comes last and is shown in its own box.
 
 ? Which device turns a paper form into a digital image?
 + A scanner

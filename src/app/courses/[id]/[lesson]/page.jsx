@@ -9,7 +9,7 @@ import LessonFooter from "@/components/lessonFooter";
 import ReadingProgress from "@/components/motion/readingProgress";
 import Quiz from "@/components/quiz";
 import RichText from "@/components/richText";
-import { catalog, getCard, getLessonBody, getLessons } from "@/lib/catalog";
+import { catalog, getCard, getLessonBody, getLessons, getModules } from "@/lib/catalog";
 
 export const dynamicParams = false;
 export const generateStaticParams = () =>
@@ -35,6 +35,11 @@ export default async function LessonPage({ params }) {
   if (index < 0) notFound();
   const current = lessons[index];
   const { notes, text, questions } = getLessonBody(id, lesson);
+  const modules = getModules(id);
+  const courseModule = modules[current.moduleNumber - 1];
+  const inModule = lessons.filter((l) => l.moduleId === current.moduleId);
+  const position = inModule.indexOf(current) + 1;
+  const nextModule = modules[current.moduleNumber];
   const slim = lessons.map(({ href, title, module }) => ({ href, title, module }));
 
   return (
@@ -47,6 +52,9 @@ export default async function LessonPage({ params }) {
           <Link href={card.href}>{card.title}</Link>
           <Link href={`${card.href}#${current.moduleId}`}>{current.module}</Link>
         </nav>
+        <p className="meta">
+          Module {current.moduleNumber} of {modules.length}, lesson {position} of {inModule.length}
+        </p>
         {/* A long title may wrap after a slash on narrow screens. */}
         <h1>{current.title.split("/").flatMap((part, i) => (i ? ["/", <wbr key={i} />, part] : [part]))}</h1>
         <div className="prose lesson-text">
@@ -75,6 +83,17 @@ export default async function LessonPage({ params }) {
                 : { href: `${card.href}/practical`, label: "Go to the practical" }
             }
           />
+        )}
+        {position === inModule.length && (
+          <section className="module-end">
+            <h2>Finish the module: your project</h2>
+            <p>{courseModule.project}</p>
+            <p className="note">
+              {nextModule
+                ? <>Next module: {nextModule.title}. By the end of it you can {nextModule.outcome[0].toLowerCase() + nextModule.outcome.slice(1)}</>
+                : <>That was the last module. Bring it all together in the <Link href={`${card.href}/practical`}>course practical</Link>.</>}
+            </p>
+          </section>
         )}
         <LessonFooter
           current={current.href}
