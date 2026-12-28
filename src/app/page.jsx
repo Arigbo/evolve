@@ -51,7 +51,7 @@ const slides = [
   {
     title: "Test your idea on real people",
     course: "ui-ux",
-    src: "/photos/showcase.webp",
+    src: "/photos/project-demo.webp",
     alt: "Someone showing their work on a laptop to two visitors",
   },
 ].map((slide) => {

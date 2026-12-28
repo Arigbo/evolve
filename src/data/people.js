@@ -40,7 +40,7 @@ export const testimonials = [
 // These photos are AI-generated illustrations, so captions describe how we teach, not real events or people.
 export const gallery = [
   { src: "/photos/hackathon.webp", caption: "Work in a team against the clock." },
-  { src: "/photos/showcase.webp", caption: "Show what you built and explain how it works." },
+  { src: "/photos/project-demo.webp", caption: "Show what you built and explain how it works." },
   { src: "/photos/code-review.webp", caption: "Go through your code line by line with someone." },
   { src: "/photos/summit.webp", caption: "Put your questions to people who do the job." },
   { src: "/photos/workshop.webp", caption: "Get help at your desk when you're stuck." },
