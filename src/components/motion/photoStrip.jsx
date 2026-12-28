@@ -122,7 +122,7 @@ export default function PhotoStrip({ title }) {
           {gallery.map(({ src, caption }) => (
             <li key={src}>
               <figure>
-                <div><Image src={src} alt="" fill draggable={false} sizes="(max-width: 700px) 85vw, 620px" /></div>
+                <div><Image src={src} alt="" fill draggable={false} sizes="(max-width: 700px) 85vw, (max-width: 1536px) 620px, 860px" /></div>
                 <figcaption>{caption}</figcaption>
               </figure>
             </li>

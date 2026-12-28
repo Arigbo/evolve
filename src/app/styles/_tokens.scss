@@ -13,8 +13,10 @@
   --on-sun: #17151f;
   --error: #b3261e;
   --good: #1b6e3c;
-  --radius: 10px;
-  --header: 68px;
+  --radius: 0.625rem;
+  --header: 4.25rem;
+  --gutter: clamp(20px, 4vw, 4rem); // space at the sides of the page
+  --page: clamp(90rem, 64vw, 110rem); // widest the content gets, between the gutters
 
   @media (prefers-color-scheme: dark) {
     color-scheme: dark;

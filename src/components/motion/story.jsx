@@ -41,7 +41,7 @@ export default function Story({ items, children }) {
       <div className="story-photo">
         <div className="frame">
           {items.map((item) => (
-            <Image key={item.src} src={item.src} alt="" fill sizes="(max-width: 900px) 100vw, 600px" />
+            <Image key={item.src} src={item.src} alt="" fill sizes="(max-width: 900px) 100vw, 46vw" />
           ))}
         </div>
       </div>
