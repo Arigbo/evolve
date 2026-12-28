@@ -217,7 +217,7 @@ export default function Home() {
                   <OpenButton type="enrol" className="btn sun">Apply for a course</OpenButton>
                 </div>
                 <div className="photo">
-                  <Image src="/photos/code-review.webp" alt="" fill sizes="(max-width: 860px) 90vw, 560px" />
+                  <Image src="/photos/code-review.webp" alt="" fill sizes="(max-width: 860px) 90vw, 40vw" />
                 </div>
               </article>
             </li>

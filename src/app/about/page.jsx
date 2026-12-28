@@ -105,7 +105,7 @@ export default function About() {
             src="/photos/team.webp"
             alt="Three people planning at a whiteboard covered in boxes and arrows"
             fill
-            sizes="(max-width: 900px) 100vw, 600px"
+            sizes="(max-width: 900px) 100vw, 46vw"
           />
         </Parallax>
       </section>
